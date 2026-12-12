@@ -27,7 +27,8 @@ It started after version 2.0.5 released
 * Remove attribute tenant from pydolphinscheduler.core.workflow.workflow ([#54](https://github.com/apache/dolphinscheduler-sdk-python/pull/54))
   and please change tenant name in ``config.yaml`` in ``PYDS_HOME``
 * Drop support of python3.6 and python3.7 ([#126](https://github.com/apache/dolphinscheduler-sdk-python/pull/126))
-* Change parameter `http_params` to dict type for easy to use in task http.([#130](https://github.com/apache/dolphinscheduler-sdk-python/pull/130))
+* HTTP tasks accept `http_params` as a dictionary ([#130](https://github.com/apache/dolphinscheduler-sdk-python/pull/130)).
+  Typed lists remain supported for request parameters, headers and body fields.
 
 
 ## 4.0.0

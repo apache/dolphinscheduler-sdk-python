@@ -30,7 +30,7 @@ tasks:
       - { "prop": "b", "httpParametersType": "PARAMETER", "value": "2" }
       - {
           "prop": "Content-Type",
-          "httpParametersType": "header",
+          "httpParametersType": "HEADERS",
           "value": "test",
         }
     http_check_condition: "STATUS_CODE_CUSTOM"

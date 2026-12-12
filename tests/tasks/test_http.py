@@ -17,13 +17,17 @@
 
 """Test Task HTTP."""
 
-import warnings
+import json
+from copy import deepcopy
 from unittest.mock import patch
 
 import pytest
 
+from pydolphinscheduler.core.workflow import Workflow
+from pydolphinscheduler.core.yaml_workflow import create_workflow
 from pydolphinscheduler.exceptions import PyDSParamException
 from pydolphinscheduler.tasks.http import Http, HttpCheckCondition, HttpMethod
+from tests.testing.path import path_yaml_example
 
 
 @pytest.mark.parametrize(
@@ -154,30 +158,50 @@ def test_http_params(mock_code):
     assert http_instance.http_params == expect_transformation
 
 
-def test_http_params_deprecation_warning():
-    """Test deprecation warning when user passes list to http_params."""
-    code = 123
-    version = 1
-    name = "test_http_params_deprecation_warning"
-    http_params_list = [
-        {"prop": "abc", "httpParametersType": "PARAMETER", "value": "def"}
+@patch("pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(123, 1))
+def test_http_yaml_task_definition(mock_code):
+    """Serialize the HTTP example, not just its workflow constructor."""
+    with patch.object(Workflow, "submit", autospec=True) as submit:
+        create_workflow(path_yaml_example / "Http.yaml")
+
+    workflow = submit.call_args.args[0]
+    [task] = json.loads(json.dumps(workflow.task_definition_json))
+    assert task["taskParams"]["httpParams"] == [
+        {"prop": "a", "httpParametersType": "PARAMETER", "value": "1"},
+        {"prop": "b", "httpParametersType": "PARAMETER", "value": "2"},
+        {"prop": "Content-Type", "httpParametersType": "HEADERS", "value": "test"},
     ]
 
-    with patch(
-        "pydolphinscheduler.core.task.Task.gen_code_and_version",
-        return_value=(code, version),
-    ):
-        with warnings.catch_warnings(record=True) as w:
-            Http(
-                name=name,
-                url="http://www.example.com",
-                http_method="GET",
-                http_params=http_params_list,
-            )
 
-            # Check if a deprecation warning is raised
-            assert len(w) == 1
-            assert issubclass(w[-1].category, DeprecationWarning)
-            assert "The `http_params` parameter currently accepts a dictionary" in str(
-                w[-1].message
-            )
+@patch("pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(123, 1))
+def test_typed_http_params(mock_code):
+    """Keep destinations, repeated names and order without mutating the input."""
+    params = [
+        {"prop": "tag", "httpParametersType": "PARAMETER", "value": "a"},
+        {"prop": "tag", "httpParametersType": "PARAMETER", "value": "b"},
+        {"prop": "tag", "httpParametersType": "BODY", "value": ""},
+        {"prop": "tag", "httpParametersType": "header", "value": "c"},
+    ]
+    original = deepcopy(params)
+    task = Http("typed", "https://example.org", http_params=params)
+    assert task.task_params["httpParams"] == [
+        *original[:3],
+        {"prop": "tag", "httpParametersType": "HEADERS", "value": "c"},
+    ]
+    assert params == original
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        "invalid",
+        {"prop": "a", "value": "1"},
+        {"prop": "a", "httpParametersType": "PARAMETER"},
+        {"prop": "a", "httpParametersType": "UNKNOWN", "value": "1"},
+    ],
+)
+@patch("pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(123, 1))
+def test_invalid_http_params(mock_code, entry):
+    """Reject malformed entries instead of silently dropping parameters."""
+    with pytest.raises(PyDSParamException, match="http_params"):
+        Http("invalid", "https://example.org", http_params=[entry]).get_define()

@@ -19,8 +19,6 @@
 
 from __future__ import annotations
 
-import warnings
-
 from pydolphinscheduler.constants import TaskType
 from pydolphinscheduler.core.parameter import Direction, ParameterHelper
 from pydolphinscheduler.core.task import BatchTask
@@ -59,7 +57,7 @@ class Http(BatchTask):
         :param name: The name or identifier for the HTTP task.
         :param url: The URL endpoint for the HTTP request.
         :param http_method: The HTTP method for the request (GET, POST, etc.). Defaults to HttpMethod.GET.
-        :param http_params: Parameters for the HTTP request. Defaults to None.
+        :param http_params: A dictionary or a list of typed HTTP parameters. Defaults to None.
         :param http_check_condition: Condition for checking the HTTP response status.
             Defaults to HttpCheckCondition.STATUS_CODE_DEFAULT.
         :param condition: Additional condition to evaluate if `http_check_condition` is not STATUS_CODE_DEFAULT.
@@ -94,7 +92,7 @@ class Http(BatchTask):
         name: str,
         url: str,
         http_method: str | None = HttpMethod.GET,
-        http_params: dict | None = None,
+        http_params: dict | list[dict] | None = None,
         http_check_condition: str | None = HttpCheckCondition.STATUS_CODE_DEFAULT,
         condition: str | None = None,
         connect_timeout: int | None = 60000,
@@ -107,12 +105,6 @@ class Http(BatchTask):
         if not hasattr(HttpMethod, http_method):
             raise PyDSParamException(
                 "Parameter http_method %s not support.", http_method
-            )
-
-        if isinstance(http_params, list):
-            warnings.warn(
-                "The `http_params` parameter currently accepts a dictionary instead of a list. Your parameter is being ignored.",
-                DeprecationWarning,
             )
 
         self.http_method = http_method
@@ -135,10 +127,29 @@ class Http(BatchTask):
         self.socket_timeout = socket_timeout
 
     @property
-    def http_params(self):
-        """Property to convert http_params using ParameterHelper when accessed."""
-        return (
-            ParameterHelper.convert_params(self._http_params, direction=Direction.IN)
-            if self._http_params
-            else []
-        )
+    def http_params(self) -> list[dict]:
+        """Keep typed HTTP entries separate from the dictionary shorthand."""
+        if not isinstance(self._http_params, list):
+            return ParameterHelper.convert_params(
+                self._http_params, direction=Direction.IN
+            )
+
+        params = []
+        for index, entry in enumerate(self._http_params):
+            if not isinstance(entry, dict) or not {"prop", "value"}.issubset(entry):
+                raise PyDSParamException(
+                    f"http_params[{index}] must be a mapping with prop and value"
+                )
+
+            kind = entry.get("httpParametersType")
+            if isinstance(kind, str):
+                kind = kind.upper()
+            # The original YAML example used singular "header".
+            if kind == "HEADER":
+                kind = "HEADERS"
+            if kind not in ("PARAMETER", "BODY", "HEADERS"):
+                raise PyDSParamException(
+                    f"http_params[{index}].httpParametersType must be PARAMETER, BODY or HEADERS"
+                )
+            params.append({**entry, "httpParametersType": kind})
+        return params
