@@ -22,6 +22,7 @@ from pydolphinscheduler.tasks.datax import CustomDataX, DataX
 from pydolphinscheduler.tasks.dependent import Dependent
 from pydolphinscheduler.tasks.dvc import DVCDownload, DVCInit, DVCUpload
 from pydolphinscheduler.tasks.flink import Flink
+from pydolphinscheduler.tasks.hive_cli import HiveCli
 from pydolphinscheduler.tasks.http import Http
 from pydolphinscheduler.tasks.kubernetes import Kubernetes
 from pydolphinscheduler.tasks.map_reduce import MR
@@ -51,6 +52,7 @@ __all__ = [
     "DVCUpload",
     "DVCDownload",
     "Flink",
+    "HiveCli",
     "Http",
     "MR",
     "OpenMLDB",
