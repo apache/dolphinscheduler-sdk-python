@@ -63,6 +63,7 @@ class TaskType(str):
     CONDITIONS = "CONDITIONS"
     SWITCH = "SWITCH"
     FLINK = "FLINK"
+    HIVECLI = "HIVECLI"
     SPARK = "SPARK"
     MR = "MR"
     SAGEMAKER = "SAGEMAKER"
