@@ -73,8 +73,7 @@ expects = [
     },
 ]
 
-param = [
-    """#example
+param = ["""#example
 name:
   # details
   family: Smith   # very common
@@ -82,8 +81,7 @@ name:
   mark:
     name_mark:
       key: value
-"""
-]
+"""]
 
 with open(path_default_config_yaml) as f:
     param.append(f.read())
