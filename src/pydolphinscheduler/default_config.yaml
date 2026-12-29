@@ -15,24 +15,26 @@
 # specific language governing permissions and limitations
 # under the License.
 
-# Setting about Java gateway server
-java_gateway:
-  # Authentication token for connection from python api to python gateway server. Should be changed the default value
-  # when you deploy in public network.
-  auth_token: jwUDzpLsNKEFER4*a8gruBH_GsAurNxU7A@Xc
+# Setting about DolphinScheduler REST API server
+api:
+  # Base URL of DolphinScheduler API server
+  url: http://127.0.0.1:12345/dolphinscheduler
 
-  # The address of Python gateway server start. Set its value to `0.0.0.0` if your Python API run in different
-  # between Python gateway server. It could be be specific to other address like `127.0.0.1` or `localhost`
-  address: 127.0.0.1
+  # Access token generated from DolphinScheduler UI Security -> Token manage (recommended for production)
+  token:
 
-  # The port of Python gateway server start. Define which port you could connect to Python gateway server from
-  # Python API models.
-  port: 25333
+  # Username and password used for session login when `token` is not set
+  username: admin
+  password: dolphinscheduler123
 
-  # Whether automatically convert Python objects to Java Objects. Default value is ``True``. There is some
-  # performance lost when set to ``True`` but for now pydolphinscheduler do not handle the convert issue between
-  # java and Python, mark it as TODO item in the future.
-  auto_convert: true
+  # Request timeout in seconds
+  timeout: 30
+
+  # Whether to verify TLS/SSL certificates
+  verify_ssl: true
+
+  # API dialect: auto, v4 (3.4+/dev), or v3 (3.2/3.3)
+  dialect: auto
 
 # Setting about dolphinscheduler default value, will use the value set below if property do not set, which
 # including ``user``, ``workflow`` 

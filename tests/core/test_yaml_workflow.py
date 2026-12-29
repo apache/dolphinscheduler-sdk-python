@@ -60,7 +60,7 @@ def test_parse_tool_env_not_exist():
 @pytest.mark.parametrize(
     "string_param, expect_key",
     [
-        ("${CONFIG.java_gateway.address}", "java_gateway.address"),
+        ("${CONFIG.api.url}", "api.url"),
         ("${CONFIG.WORKFLOW_PROJECT}", "default.workflow.project"),
     ],
 )

@@ -20,7 +20,7 @@
 from __future__ import annotations
 
 from pydolphinscheduler import configuration
-from pydolphinscheduler.java_gateway import gateway
+from pydolphinscheduler.client import DolphinClient, get_default_client
 from pydolphinscheduler.models import BaseSide
 
 
@@ -35,46 +35,52 @@ class Tenant(BaseSide):
         tenant_id: int | None = None,
         code: str | None = None,
         user_name: str | None = None,
+        client: DolphinClient | None = None,
     ):
         super().__init__(name, description)
         self.tenant_id = tenant_id
         self.queue = queue
         self.code = code
         self.user_name = user_name
+        self._client = client
+
+    def _api(self):
+        return (self._client or get_default_client()).tenants
 
     def create_if_not_exists(
-        self, queue_name: str, user=configuration.USER_NAME
+        self, queue_name: str | None = None, user=configuration.USER_NAME
     ) -> None:
         """Create Tenant if not exists."""
-        tenant = gateway.create_tenant(self.name, queue_name, self.description)
-        self.tenant_id = tenant.getId()
-        self.code = tenant.getTenantCode()
-        # gateway_result_checker(result, None)
+        tenant = self._api().get_by_code(self.name)
+        if tenant is None:
+            tenant = self._api().create(self.name, self.description)
+        self.tenant_id = tenant.get("id")
+        self.code = tenant.get("tenantCode")
 
     @classmethod
-    def get_tenant(cls, code: str) -> Tenant:
-        """Get Tenant list."""
-        tenant = gateway.query_tenant(code)
+    def get_tenant(cls, code: str, client: DolphinClient | None = None) -> Tenant:
+        """Get Tenant by code."""
+        tenant = (client or get_default_client()).tenants.get_by_code(code)
         if tenant is None:
             return cls()
         return cls(
-            description=tenant.getDescription(),
-            tenant_id=tenant.getId(),
-            code=tenant.getTenantCode(),
-            queue=tenant.getQueueId(),
+            name=tenant.get("tenantCode"),
+            description=tenant.get("description"),
+            tenant_id=tenant.get("id"),
+            code=tenant.get("tenantCode"),
+            queue=tenant.get("queueId"),
         )
 
     def update(
         self, user=configuration.USER_NAME, code=None, queue_id=None, description=None
     ) -> None:
         """Update Tenant."""
-        gateway.update_tenant(user, self.tenant_id, code, queue_id, description)
-        # TODO: check queue_id and queue_name
-        self.queue = str(queue_id)
+        self._api().update(self.tenant_id, code, description)
+        self.queue = str(queue_id) if queue_id is not None else self.queue
         self.code = code
         self.description = description
 
     def delete(self) -> None:
         """Delete Tenant."""
-        gateway.delete_tenant(self.user_name, self.tenant_id)
+        self._api().delete(self.tenant_id)
         self.delete_all()

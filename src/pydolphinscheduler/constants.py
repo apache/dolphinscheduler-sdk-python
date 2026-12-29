@@ -80,18 +80,6 @@ class DefaultTaskCodeNum(str):
     DEFAULT = 1
 
 
-class JavaGatewayDefault(str):
-    """Constants and default value for java gateway."""
-
-    RESULT_MESSAGE_KEYWORD = "msg"
-    RESULT_MESSAGE_SUCCESS = "success"
-
-    RESULT_STATUS_KEYWORD = "status"
-    RESULT_STATUS_SUCCESS = "SUCCESS"
-
-    RESULT_DATA = "data"
-
-
 class Delimiter(str):
     """Constants for delimiter."""
 

@@ -19,8 +19,8 @@
 
 from __future__ import annotations
 
+from pydolphinscheduler.client import DolphinClient, get_default_client
 from pydolphinscheduler.exceptions import PyDSParamException
-from pydolphinscheduler.java_gateway import gateway
 from pydolphinscheduler.models import Base
 
 
@@ -47,26 +47,22 @@ class Resource(Base):
         self.user_name = user_name
         self._resource_code = None
 
-    def get_info_from_database(self):
-        """Get resource info from java gateway, contains resource id, name."""
-        if not self.user_name:
-            raise PyDSParamException(
-                "`user_name` is required when querying resources from python gate."
-            )
-        return gateway.query_resources_file_info(self.user_name, self.name)
+    def get_info_from_database(self, client: DolphinClient | None = None):
+        """Get resource info from DolphinScheduler REST API."""
+        return (client or get_default_client()).resources.get_file_info(self.name)
 
-    def get_fullname_from_database(self):
-        """Get resource fullname from java gateway."""
-        return self.get_info_from_database().getFullName()
+    def get_fullname_from_database(self, client: DolphinClient | None = None):
+        """Get resource fullname from DolphinScheduler REST API."""
+        info = self.get_info_from_database(client=client)
+        return info.get("fullName") if isinstance(info, dict) else None
 
-    def create_or_update_resource(self):
-        """Create or update resource via java gateway."""
-        if not self.content or not self.user_name:
+    def create_or_update_resource(self, client: DolphinClient | None = None):
+        """Create or update resource via DolphinScheduler REST API."""
+        if not self.content:
             raise PyDSParamException(
-                "`user_name` and `content` are required when create or update resource from python gate."
+                "`content` is required when create or update resource."
             )
-        return gateway.create_or_update_resource(
-            self.user_name,
+        return (client or get_default_client()).resources.create_or_update(
             self.name,
             self.content,
         )

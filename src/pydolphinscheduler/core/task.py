@@ -27,6 +27,7 @@ from datetime import timedelta
 from logging import getLogger
 
 from pydolphinscheduler import configuration
+from pydolphinscheduler.client import get_default_client
 from pydolphinscheduler.constants import (
     Delimiter,
     IsCache,
@@ -41,7 +42,6 @@ from pydolphinscheduler.core.resource import Resource
 from pydolphinscheduler.core.resource_plugin import ResourcePlugin
 from pydolphinscheduler.core.workflow import Workflow, WorkflowContext
 from pydolphinscheduler.exceptions import PyDSParamException, PyResPluginException
-from pydolphinscheduler.java_gateway import gateway
 from pydolphinscheduler.models import Base
 from pydolphinscheduler.utils.date import timedelta2timeout
 
@@ -434,19 +434,16 @@ class Task(Base):
         """Set parameter tasks as downstream to current task."""
         self._set_deps(tasks, upstream=False)
 
-    # TODO code should better generate in bulk mode when :ref: workflow run submit or start
     def gen_code_and_version(self) -> tuple:
-        """Generate task code and version from java gateway.
+        """Generate task code and version via DolphinScheduler REST API.
 
-        If task name do not exists in workflow before, if will generate new code and version id
-        equal to 0 by java gateway, otherwise if will return the exists code and version.
+        If task name does not exist in workflow before, it will generate new code and version
+        equal to 0, otherwise it will return the existing code and version.
         """
-        # TODO get code from specific project workflow and task name
-        result = gateway.get_code_and_version(
+        client = self.workflow.client if self.workflow else get_default_client()
+        result = client.workflows.get_code_and_version(
             self.workflow._project, self.workflow.name, self.name
         )
-        # result = gateway.entry_point.genTaskCodeList(DefaultTaskCodeNum.DEFAULT)
-        # gateway_result_checker(result)
         return result.get("code"), result.get("version")
 
     @property
@@ -454,7 +451,8 @@ class Task(Base):
         """Convert environment name to code."""
         if self._environment_name is None:
             return None
-        return gateway.query_environment_info(self._environment_name)
+        client = self.workflow.client if self.workflow else get_default_client()
+        return client.environments.get_code_by_name(self._environment_name)
 
     @property
     def local_params(self):

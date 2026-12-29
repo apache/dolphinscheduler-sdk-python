@@ -18,7 +18,6 @@
 """Test pydolphinscheduler resources."""
 
 import pytest
-from py4j.java_gateway import JavaObject
 
 from pydolphinscheduler.core.resource import Resource
 from pydolphinscheduler.models.user import User
@@ -45,19 +44,18 @@ def tmp_user():
     user.delete()
 
 
-@pytest.mark.skip(reason="Not work for latest code, at Jul 4, 2024")
 def test_create_or_update(tmp_user):
-    """Test create or update resource to java gateway."""
+    """Test create or update resource via REST API."""
     resource = Resource(name=name, content=content, user_name=UNIT_TEST_USER_NAME)
-    result = resource.create_or_update_resource()
-    assert result is not None and isinstance(result, JavaObject)
-    assert result.getAlias() == name
+    resource.create_or_update_resource()
+    result = resource.get_info_from_database()
+    assert result is not None and isinstance(result, dict)
+    assert result.get("name") == name
 
 
-@pytest.mark.skip(reason="Not work for latest code, at Jul 4, 2024")
 def test_get_resource_info(tmp_user):
-    """Test get resource info from java gateway."""
+    """Test get resource info via REST API."""
     resource = Resource(name=name, user_name=UNIT_TEST_USER_NAME)
     result = resource.get_info_from_database()
-    assert result is not None and isinstance(result, JavaObject)
-    assert result.getAlias() == name
+    assert result is not None and isinstance(result, dict)
+    assert result.get("name") == name
