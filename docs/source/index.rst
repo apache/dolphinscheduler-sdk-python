@@ -60,13 +60,11 @@ At Nov 7, 2022 we seperated PyDolphinScheduler. And before that, PyDolphinSchedu
 So the version of PyDolphinScheduler is the same as DolphinScheduler, for example PyDolphinScheduler 2.0.5 is matched with
 DolphinScheduler 2.0.5. For more details about why we seperated PyDolphinScheduler, please refer to `History`_.
 
-After being separated from the DolphinScheduler repository, PyDolphinScheduler will be released independently,
-and the version of PyDolphinScheduler will not correspond to the version of DolphinScheduler, which means some
-of the PyDolphinScheduler versions will correspond to multiple DolphinScheduler versions when there is no
-change in the PythonGateway code. While part of the code of PyDolphinScheduler will only correspond to one
-version of DolphinScheduler, if the code of the next version of
-`PythonGateway <https://github.com/apache/dolphinscheduler/blob/dev/dolphinscheduler-api/src/main/java/org/apache/dolphinscheduler/api/python/PythonGateway.java>`_
-has changed.
+After being separated from the DolphinScheduler repository, PyDolphinScheduler is released independently.
+Starting from the REST API client architecture, PyDolphinScheduler communicates directly with
+DolphinScheduler's REST API via ``DolphinClient`` and ``ApiDialect`` (automatically supporting both
+3.4+/dev ``workflow-definition`` endpoints and 3.2/3.3 ``process-definition`` endpoints) instead of
+the legacy Py4J ``PythonGateway`` service.
 
 We will release PyDolphinScheduler version **4.0.0** as the first version after we seperated, so please be ware of when you
 use PyDolphinScheduler above version 4.0.0.

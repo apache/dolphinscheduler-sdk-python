@@ -24,6 +24,18 @@ Core
 .. automodule:: pydolphinscheduler.core
   :inherited-members:
 
+Client
+------
+
+.. automodule:: pydolphinscheduler.client
+  :inherited-members:
+
+Domain API
+----------
+
+.. automodule:: pydolphinscheduler.api
+  :inherited-members:
+
 Models
 ------
 
