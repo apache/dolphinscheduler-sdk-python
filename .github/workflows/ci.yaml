@@ -35,13 +35,15 @@ env:
   CODECOV_TOKEN: 7b597b03-7c9f-4175-b3ac-e74034ea87a6
 
 jobs:
+  # Run all independent jobs in parallel without serial `needs:` chains.
+  # On ASF shared runners, each `needs:` hop re-enters the runner queue and previously inflated total CI time to ~50m.
   license:
     runs-on: ubuntu-latest
     steps:
-        - uses: apache/skywalking-eyes/header@main
+      - uses: apache/skywalking-eyes/header@main
+
   dead-link:
     runs-on: ubuntu-latest
-    needs: license
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -50,41 +52,68 @@ jobs:
           for file in $(find . -name "*.md"); do
             markdown-link-check -c .dlc.json -q "$file"
           done
-  lint:
+
+  # Combine lint and doc-build into a single ubuntu-latest job to save a VM startup and runner queue cycle.
+  # Use actions/setup-python + actions/cache instead of astral-sh/setup-uv because third-party actions are restricted by ASF allowlist.
+  checks:
+    name: lint & doc-build
     timeout-minutes: 15
     runs-on: ubuntu-latest
-    needs: license
     steps:
       - uses: actions/checkout@v7
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/uv
+            ~/AppData/Local/uv/cache
+          key: ${{ runner.os }}-uv-3.13-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-uv-3.13-
       - name: Install uv
         run: python -m pip install --upgrade uv
       - name: Install Dependencies
-        run: uv sync --locked --group style
+        run: uv sync --locked --group style --group doc
       - name: Run All Lint Check
         run: |
           uv run ruff format --check .
           uv run ruff check .
+      - name: Run Build Docs Tests
+        run: |
+          uv run make -C docs clean
+          uv run make -C docs html
+
   pytest:
     timeout-minutes: 15
-    needs: lint
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         # YAML parse `3.10` to `3.1`, so we have to add quotes for `'3.10'`, see also:
         # https://github.com/actions/setup-python/issues/160#issuecomment-724485470
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
-        os: [ubuntu-latest, macOS-latest, windows-latest]
+        # Run a minimal Ubuntu matrix (3.10, 3.13) on PRs for fast feedback and to avoid macOS/Windows runner queue bottlenecks;
+        # run the full 5x3 OS/Python matrix on main, daily schedule, or when PR title contains [full-ci].
+        python-version: ${{ fromJSON((github.event_name != 'pull_request' || contains(github.event.pull_request.title, '[full-ci]')) && '["3.10", "3.11", "3.12", "3.13", "3.14"]' || '["3.10", "3.13"]') }}
+        os: ${{ fromJSON((github.event_name != 'pull_request' || contains(github.event.pull_request.title, '[full-ci]')) && '["ubuntu-latest", "macOS-latest", "windows-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/uv
+            ~/AppData/Local/uv/cache
+          key: ${{ runner.os }}-uv-${{ matrix.python-version }}-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-uv-${{ matrix.python-version }}-
       - name: Install uv
         run: python -m pip install --upgrade uv
       - name: Install Dependencies
@@ -93,13 +122,8 @@ jobs:
         run: |
           uv run pytest --cov=pydolphinscheduler --cov-report term --cov-report xml:coverage.xml tests/
       - uses: codecov/codecov-action@v7
-        # FOR NO SCHEDULE: Codecov have a 100-upload limit per commit, and there are 3 * 6 files upload each time run pytest,
-        # We should not run upload in schedule GitHub event, because the sixth day we do not change our code
-        # and the upload limit will be reached 3 * 6 * 6. For more detail can see:
-        # https://community.codecov.com/t/ci-failure-due-to-too-many-uploads-to-this-commit/2587/7
-        # FOR NO macos-13: codecov/codecov-action have some error in macos-13, revert this patch until issue
-        # fixed: https://github.com/codecov/codecov-action/issues/1549
-        if: ${{ github.event_name != 'schedule' && matrix.os != 'macos-13' }}
+        # Upload coverage once per run (ubuntu-latest, Python 3.13) to avoid redundant uploads and Codecov per-commit limits.
+        if: ${{ github.event_name != 'schedule' && matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13' }}
         with:
           token: ${{ env.CODECOV_TOKEN }}
           files: ./coverage.xml
@@ -107,39 +131,11 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
           verbose: true
-  doc-build:
-    timeout-minutes: 15
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-      - name: Install uv
-        run: python -m pip install --upgrade uv
-      - name: Install Dependencies
-        run: uv sync --locked --group doc
-      - name: Run Build Docs Tests
-        run: |
-          uv run make -C docs clean
-          uv run make -C docs html
-  commit-msg:
-    needs: license
-    runs-on: ubuntu-latest
-    outputs:
-      commit_message: ${{ steps.set-commit-message.outputs.commit_message }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-      - id: set-commit-message
-        run: echo "commit_message=$(git show -s --format=%B | tr '\n' ' ')" >> $GITHUB_OUTPUT
+
+  # Evaluate [run-it] directly in `if:` instead of using a separate `commit-msg` job to avoid an extra runner queue cycle.
   integrate-test:
-    needs: commit-msg
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'schedule' || contains(needs.commit-msg.outputs.commit_message, '[run-it]') }}
+    if: ${{ github.event_name == 'schedule' || contains(github.event.head_commit.message, '[run-it]') || contains(github.event.pull_request.title, '[run-it]') || contains(github.event.pull_request.body, '[run-it]') }}
     timeout-minutes: 30
     steps:
       - name: Checkout Dolphinscheduler Python SDK
@@ -153,6 +149,15 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/uv
+            ~/AppData/Local/uv/cache
+          key: ${{ runner.os }}-uv-3.13-${{ hashFiles('uv.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-uv-3.13-
       - name: Install uv
         run: python -m pip install --upgrade uv
       - name: Install Dependencies
@@ -162,25 +167,24 @@ jobs:
         working-directory: src
         run: |
           uv run pytest tests/integration/
+
   result:
     name: CI
     if: always()
     needs:
       - license
-      - lint
+      - checks
       - dead-link
       - pytest
-      - doc-build
       - integrate-test
     runs-on: ubuntu-latest
     steps:
       - name: Status
         run: |
           if [[ ${{ needs.license.result }} != 'success' ]] || \
-            [[ ${{ needs.lint.result }} != 'success' ]] || \
+            [[ ${{ needs.checks.result }} != 'success' ]] || \
             [[ ${{ needs.dead-link.result }} != 'success' ]] || \
             [[ ${{ needs.pytest.result }} != 'success' ]] || \
-            [[ ${{ needs.doc-build.result }} != 'success' ]] || \
             ([[ ${{ needs.integrate-test.result }} != 'skipped' ]] && [[ ${{ needs.integrate-test.result }} != 'success' ]]); then
             echo "CI Failed!"
             exit -1
