@@ -17,6 +17,8 @@
 
 """Exceptions for pydolphinscheduler."""
 
+from __future__ import annotations
+
 
 class PyDSBaseException(Exception):
     """Base exception for pydolphinscheduler."""
@@ -30,8 +32,31 @@ class PyDSTaskNoFoundException(PyDSBaseException):
     """Exception for pydolphinscheduler workflow task no found error."""
 
 
-class PyDSJavaGatewayException(PyDSBaseException):
-    """Exception for pydolphinscheduler Java gateway error."""
+class PyDSApiException(PyDSBaseException):
+    """Exception for pydolphinscheduler REST API error."""
+
+    def __init__(
+        self,
+        msg: str = "",
+        code: str | int | None = None,
+        status_code: int | None = None,
+    ):
+        self.msg = msg
+        self.code = code
+        self.status_code = status_code
+        super().__init__(msg)
+
+
+class PyDSAuthException(PyDSApiException):
+    """Exception for pydolphinscheduler authentication or authorization error."""
+
+
+class PyDSNotFoundException(PyDSApiException):
+    """Exception for pydolphinscheduler resource not found error."""
+
+
+class PyDSJavaGatewayException(PyDSApiException):
+    """Deprecated alias for :class:`PyDSApiException`."""
 
 
 class PyDSWorkflowNotAssignException(PyDSBaseException):

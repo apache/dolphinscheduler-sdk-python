@@ -150,30 +150,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: src
-      - name: Checkout Dolphinscheduler
-        uses: actions/checkout@v7
-        with:
-          repository: apache/dolphinscheduler
-          path: dolphinscheduler
-          submodules: true
-          # Temporary add to make https://github.com/apache/dolphinscheduler-sdk-python/issues/12 work
-          # ref: refs/pull/12918/head
-      - name: Cache local Maven repository
-        uses: actions/cache@v6
-        with:
-          path: ~/.m2/repository
-          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-maven-
-      # Switch to project root directory to run mvnw command
-      - name: Build Image
-        working-directory: dolphinscheduler
+      - name: Pull Dolphinscheduler Standalone Image
         run: |
-          ./mvnw -B clean install \
-              -Dmaven.test.skip=true \
-              -Dspotless.skip=true \
-              -Pdocker,staging \
-              -Ddocker.tag=ci \
-              -Danalyze.skip=true
+          docker pull apache/dolphinscheduler-standalone-server:dev
       - name: Set up Python
         uses: actions/setup-python@v7
         with:

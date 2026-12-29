@@ -24,11 +24,11 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from pydolphinscheduler import configuration
+from pydolphinscheduler.client import DolphinClient, get_default_client
 from pydolphinscheduler.constants import Symbol, TaskType
 from pydolphinscheduler.core.resource import Resource
 from pydolphinscheduler.core.resource_plugin import ResourcePlugin
 from pydolphinscheduler.exceptions import PyDSParamException, PyDSTaskNoFoundException
-from pydolphinscheduler.java_gateway import gateway
 from pydolphinscheduler.models import Base, Project, User
 from pydolphinscheduler.utils.date import (
     MAX_DATETIME,
@@ -144,6 +144,7 @@ class Workflow(Base):
         param: dict | None = None,
         resource_plugin: ResourcePlugin | None = None,
         resource_list: list[Resource] | None = None,
+        client: DolphinClient | None = None,
         *args,
         **kwargs,
     ):
@@ -198,6 +199,7 @@ class Workflow(Base):
         self._task_relations: set[TaskRelation] = set()  # noqa: F821
         self._workflow_code = None
         self.resource_list = resource_list or []
+        self._client = client
 
     def __enter__(self) -> Workflow:
         WorkflowContext.set(self)
@@ -207,9 +209,14 @@ class Workflow(Base):
         WorkflowContext.delete()
 
     @property
+    def client(self) -> DolphinClient:
+        """Get DolphinClient instance for this workflow."""
+        return self._client or get_default_client()
+
+    @property
     def project(self) -> Project:
         """Get attribute project."""
-        return Project(self._project)
+        return Project(self._project, client=self._client)
 
     @project.setter
     def project(self, project: Project) -> None:
@@ -414,16 +421,7 @@ class Workflow(Base):
         self.start()
 
     def _ensure_side_model_exists(self):
-        """Ensure workflow models model exists.
-
-        For now, models object including :class:`pydolphinscheduler.models.project.Project`,
-        :class:`pydolphinscheduler.models.tenant.Tenant`, :class:`pydolphinscheduler.models.user.User`.
-        If these model not exists, would create default value according to
-        :class:`pydolphinscheduler.configuration`.
-        """
-        # TODO used metaclass for more pythonic
-        self.user.create_if_not_exists()
-        # Project model need User object exists
+        """Ensure project exists before workflow submission."""
         self.project.create_if_not_exists(self._user)
 
     def _pre_submit_check(self):
@@ -444,7 +442,7 @@ class Workflow(Base):
             )
 
     def submit(self) -> int:
-        """Submit Workflow instance to java gateway."""
+        """Submit Workflow definition to DolphinScheduler REST API."""
         self._ensure_side_model_exists()
         self._pre_submit_check()
 
@@ -452,39 +450,33 @@ class Workflow(Base):
         if len(self.resource_list) > 0:
             for res in self.resource_list:
                 res.user_name = self._user
-                res.create_or_update_resource()
+                res.create_or_update_resource(client=self.client)
 
-        self._workflow_code = gateway.create_or_update_workflow(
-            self._user,
-            self._project,
-            self.name,
-            str(self.description) if self.description else "",
-            json.dumps(self.param_json),
-            self.warning_type,
-            self.warning_group_id,
-            self.execution_type,
-            self.timeout,
-            self.worker_group,
-            self.release_state,
-            # TODO add serialization function
-            json.dumps(self.task_relation_json),
-            json.dumps(self.task_definition_json),
-            json.dumps(self.schedule_json) if self.schedule_json else None,
-            self.online_schedule,
-            None,
+        self._workflow_code = self.client.workflows.create_or_update_workflow(
+            project_name=self._project,
+            name=self.name,
+            description=str(self.description) if self.description else "",
+            global_params=json.dumps(self.param_json),
+            warning_type=self.warning_type,
+            warning_group_id=self.warning_group_id,
+            execution_type=self.execution_type,
+            timeout=self.timeout,
+            worker_group=self.worker_group,
+            release_state=self.release_state,
+            task_relation_json=json.dumps(self.task_relation_json),
+            task_definition_json=json.dumps(self.task_definition_json),
+            schedule=json.dumps(self.schedule_json) if self.schedule_json else None,
+            online_schedule=self.online_schedule,
+            other_params_json=None,
         )
         return self._workflow_code
 
-    def start(self) -> None:
-        """Create and start Workflow instance.
-
-        which post to `start-process-instance` to java gateway
-        """
-        gateway.exec_workflow_instance(
-            self._user,
-            self._project,
-            self.name,
-            self.worker_group,
-            self.warning_type,
-            self.warning_group_id,
+    def start(self) -> Any:
+        """Trigger a Workflow instance via DolphinScheduler REST API."""
+        return self.client.workflows.exec_workflow_instance(
+            project_name=self._project,
+            workflow_name=self.name,
+            worker_group=self.worker_group,
+            warning_type=self.warning_type,
+            warning_group_id=self.warning_group_id,
         )

@@ -22,7 +22,6 @@ from __future__ import annotations
 from pydolphinscheduler.constants import TaskType
 from pydolphinscheduler.core.task import BatchTask
 from pydolphinscheduler.exceptions import PyDSWorkflowNotAssignException
-from pydolphinscheduler.java_gateway import gateway
 
 
 class SubWorkflow(BatchTask):
@@ -44,13 +43,12 @@ class SubWorkflow(BatchTask):
         return self.get_workflow_info(self.workflow_name).get("code")
 
     def get_workflow_info(self, workflow_name: str) -> dict:
-        """Get workflow info from java gateway, contains workflow id, name, code."""
+        """Get workflow info from REST API, contains workflow id, name, code."""
         if not self.workflow:
             raise PyDSWorkflowNotAssignException(
                 "Workflow must be provider for task SubWorkflow."
             )
-        return gateway.get_workflow_info(
-            self.workflow.user.name,
+        return self.workflow.client.workflows.get_workflow_info(
             self.workflow.project.name,
             workflow_name,
         )

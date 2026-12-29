@@ -51,9 +51,6 @@ pydolphinscheduler version
 # 0.1.0
 ```
 
-> NOTE: package apache-dolphinscheduler not work on above Python version 3.10(including itself) in Window operating system
-> due to dependence [py4j](https://pypi.org/project/py4j/) not work on those environments.
-
 Here we show you how to install and run a simple example of PyDolphinScheduler
 
 ### Start DolphinScheduler
@@ -61,9 +58,9 @@ Here we show you how to install and run a simple example of PyDolphinScheduler
 There are many ways to start DolphinScheduler, here we use docker to start and run it as a standalone server.
 
 ```shell
-# Change the version of dolphinscheduler to the version you want to use, here we use 3.1.1 as example
-DOLPHINSCHEDULER_VERSION=3.1.1
-docker run --name dolphinscheduler-standalone-server -p 12345:12345 -p 25333:25333 -e API_PYTHON_GATEWAY_ENABLED="true" -d apache/dolphinscheduler-standalone-server:"${DOLPHINSCHEDULER_VERSION}"
+# Change the version of dolphinscheduler to the version you want to use, here we use dev as example
+DOLPHINSCHEDULER_VERSION=dev
+docker run --name dolphinscheduler-standalone-server -p 12345:12345 -d apache/dolphinscheduler-standalone-server:"${DOLPHINSCHEDULER_VERSION}"
 ```
 
 After the container is started, you can access the DolphinScheduler UI via http://localhost:12345/dolphinscheduler.

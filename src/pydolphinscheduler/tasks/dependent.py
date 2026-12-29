@@ -21,10 +21,10 @@ from __future__ import annotations
 
 import warnings
 
+from pydolphinscheduler.client import get_default_client
 from pydolphinscheduler.constants import TaskType
 from pydolphinscheduler.core.task import BatchTask
-from pydolphinscheduler.exceptions import PyDSJavaGatewayException, PyDSParamException
-from pydolphinscheduler.java_gateway import gateway
+from pydolphinscheduler.exceptions import PyDSApiException, PyDSParamException
 from pydolphinscheduler.models.base import Base
 
 DEPENDENT_ALL_TASK_IN_WORKFLOW = "0"
@@ -184,12 +184,12 @@ class DependentItem(Base):
         """Get project, definition, task code from given parameter."""
         if self._code:
             return self._code
-        else:
-            try:
-                self._code = gateway.get_dependent_info(*self.code_parameter)
-                return self._code
-            except Exception:
-                raise PyDSJavaGatewayException("Function get_code_from_gateway error.")
+        client = self.workflow.client if self.workflow else get_default_client()
+        try:
+            self._code = client.workflows.get_dependent_info(*self.code_parameter)
+            return self._code
+        except Exception as ex:
+            raise PyDSApiException("Function get_code_from_gateway error.") from ex
 
 
 class DependentOperator(Base):

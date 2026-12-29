@@ -56,7 +56,7 @@ After Python is already installed on your machine following section
    python -m pip install apache-dolphinscheduler
 
 The latest version of *PyDolphinScheduler* would be installed after you run the above
-command in your terminal. You could go and `start Python Gateway Service`_ to finish
+command in your terminal. You could go and `Start DolphinScheduler API Server`_ to finish
 the preparation, and then go to :doc:`tutorial` to get your hand dirty. But if you
 want to install the unreleased version of *PyDolphinScheduler*, you could go and see
 section `installing PyDolphinScheduler in dev branch`_ for more details.
@@ -83,31 +83,28 @@ which we hold on GitHub
    # Install PyDolphinScheduler in develop mode
    python -m pip install -e .
 
-After you installed *PyDolphinScheduler*, please remember `start Python Gateway Service`_
+After you installed *PyDolphinScheduler*, please remember `Start DolphinScheduler API Server`_
 which is required for *PyDolphinScheduler*'s workflow definition.
 
 Above command will clone whole dolphinscheduler source code to local, maybe you want to install the latest pydolphinscheduler
-package directly and do not care about other code(including Python gateway service code), you can execute the command
+package directly, you can execute the command
 
 .. code-block:: bash
 
    # Must escape the '&' character by adding '\' 
    pip install -e "git+https://github.com/apache/dolphinscheduler-sdk-python.git#egg=apache-dolphinscheduler"
 
-Start Python Gateway Service
-----------------------------
+Start DolphinScheduler API Server
+---------------------------------
 
-Since **PyDolphinScheduler** is Python API for `Apache DolphinScheduler`_, it
-could define workflow and task structures, but could not run it unless you
-`install Apache DolphinScheduler`_ and start its API server which includes
-Python gateway service in it. We only write some key steps here and you could
+Since **PyDolphinScheduler** is a Python SDK and REST API client for `Apache DolphinScheduler`_, it
+could define workflow and task structures, but could not run them unless you
+`install Apache DolphinScheduler`_ and start its API server. We only write some key steps here and you could
 go `install Apache DolphinScheduler`_ for more details
 
 .. code-block:: bash
 
-   # Export the environment variable to enabled python-gateway service
-   export API_PYTHON_GATEWAY_ENABLED="true"
-   # Start DolphinScheduler api-server which including python gateway service
+   # Start DolphinScheduler api-server (or standalone-server for local development)
    ./bin/dolphinscheduler-daemon.sh start api-server
 
 To check whether the server is alive or not, you could run :code:`jps`. And
@@ -122,15 +119,15 @@ the server is healthy if keyword `ApiApplicationServer` is in the console.
 
 .. note::
 
-   Please make sure you already started Python gateway service along with `api-server`. You can enabled it via
+   PyDolphinScheduler communicates directly with DolphinScheduler's REST API (default port ``12345``).
+   For production environments, generate an Access Token in the DolphinScheduler Web UI
+   (``Security -> Token manage``) and configure it via:
 
-   * Environment: `export API_PYTHON_GATEWAY_ENABLED="true"`
-   * Configuration File: Set `python-gateway.enabled : true` in `api-server/conf/application.yaml`
+   * Environment: ``export PYDS_API_TOKEN="<YOUR-ACCESS-TOKEN>"``
+   * Configuration File: Set ``api.token: <YOUR-ACCESS-TOKEN>`` in ``~/pydolphinscheduler/config.yaml``
 
-   Please modify the token in your production environment and update it periodically, as this is related to your data read and write rights.
-
-   * Environment: `export API_PYTHON_GATEWAY_AUTH_TOKEN="GsAurNxU7A@Xc"`
-   * Configuration File: Set `python-gateway.auth-token : GsAurNxU7A@Xc` in `api-server/conf/application.yaml`
+   For local development, you can also authenticate with ``api.username`` and ``api.password``
+   (defaults to ``admin`` / ``dolphinscheduler123``).
 
 Run an Example
 --------------
@@ -155,7 +152,8 @@ from the API server, you should first change pydolphinscheduler configuration an
 .. code-block:: bash
 
    pydolphinscheduler config --init
-   pydolphinscheduler config --set java_gateway.address <YOUR-API-SERVER-IP-OR-HOSTNAME>
+   pydolphinscheduler config --set api.url http://<YOUR-API-SERVER-IP-OR-HOSTNAME>:12345/dolphinscheduler
+   pydolphinscheduler config --set api.token <YOUR-ACCESS-TOKEN>
    python tutorial.py
 
 .. note::
@@ -168,9 +166,8 @@ had been created and DAG is automatically formatted by web UI.
 
 .. note::
 
-   We have default authentication token when you first launch dolphinscheduler and pydolphinscheduler. Please change
-   the parameter ``auth_token`` when you deploy in production environment or test dolphinscheduler in public network.
-   See :ref:`authentication token <concept:authentication token>` for more details.
+   For production environments or public networks, always authenticate using an Access Token generated in the
+   DolphinScheduler Web UI rather than default username/password credentials.
 
 
 What's More

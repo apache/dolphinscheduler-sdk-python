@@ -74,7 +74,7 @@ def test_config_init(teardown_file_env, home):
     "key, expect",
     [
         # We test each key in one single section
-        ("java_gateway.address", "127.0.0.1"),
+        ("api.url", "http://127.0.0.1:12345/dolphinscheduler"),
         ("default.user.name", "userPythonGateway"),
         ("default.workflow.project", "project-pydolphin"),
     ],
@@ -93,18 +93,18 @@ def test_config_get(teardown_file_env, key: str, expect: str):
     "keys, expects",
     [
         # We test mix section keys
-        (("java_gateway.address", "java_gateway.port"), ("127.0.0.1", "25333")),
+        (("api.url", "api.timeout"), ("http://127.0.0.1:12345/dolphinscheduler", "30")),
         (
-            ("java_gateway.auto_convert", "default.user.tenant"),
+            ("api.verify_ssl", "default.user.tenant"),
             ("True", "tenant_pydolphin"),
         ),
         (
             (
-                "java_gateway.port",
+                "api.timeout",
                 "default.user.state",
                 "default.workflow.worker_group",
             ),
-            ("25333", "1", "default"),
+            ("30", "1", "default"),
         ),
     ],
 )
@@ -128,7 +128,7 @@ def test_config_get_multiple(teardown_file_env, keys: str, expects: str):
     "key, value",
     [
         # We test each key in one single section
-        ("java_gateway.address", "127.1.1.1"),
+        ("api.url", "http://127.1.1.1:12345/dolphinscheduler"),
         ("default.user.name", "editUserPythonGateway"),
         ("default.workflow.project", "edit-project-pydolphin"),
     ],
@@ -156,18 +156,18 @@ def test_config_set(teardown_file_env, key: str, value: str):
     "keys, values",
     [
         # We test each key in mixture section
-        (("java_gateway.address", "java_gateway.port"), ("127.1.1.1", "25444")),
+        (("api.url", "api.timeout"), ("http://127.1.1.1:12345/dolphinscheduler", "60")),
         (
-            ("java_gateway.auto_convert", "default.user.tenant"),
+            ("api.verify_ssl", "default.user.tenant"),
             ("False", "edit_tenant_pydolphin"),
         ),
         (
             (
-                "java_gateway.port",
+                "api.dialect",
                 "default.user.state",
                 "default.workflow.worker_group",
             ),
-            ("25555", "0", "not-default"),
+            ("v3", "0", "not-default"),
         ),
     ],
 )

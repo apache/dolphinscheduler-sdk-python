@@ -19,11 +19,9 @@
 
 from __future__ import annotations
 
-from py4j.protocol import Py4JJavaError
-
+from pydolphinscheduler.client import get_default_client
 from pydolphinscheduler.core.task import BatchTask
-from pydolphinscheduler.exceptions import PyDSParamException
-from pydolphinscheduler.java_gateway import gateway
+from pydolphinscheduler.exceptions import PyDSApiException, PyDSParamException
 
 
 class ProgramType(str):
@@ -58,18 +56,15 @@ class Engine(BatchTask):
         self._resource = {}
 
     def get_resource_info(self, program_type, main_package):
-        """Get resource info from java gateway, contains resource id, name."""
+        """Get resource info from REST API, contains resource id, name."""
         if self._resource:
             return self._resource
-        else:
-            try:
-                self._resource = gateway.get_resources_file_info(
-                    program_type, main_package
-                )
-            # Handler source do not exists error, for now we just terminate the process.
-            except Py4JJavaError as ex:
-                raise PyDSParamException(str(ex.java_exception))
-            return self._resource
+        client = self.workflow.client if self.workflow else get_default_client()
+        try:
+            self._resource = client.resources.get_file_info(main_package)
+        except PyDSApiException as ex:
+            raise PyDSParamException(str(ex)) from ex
+        return self._resource
 
     def get_jar_id(self) -> int:
         """Get jar id from java gateway, a wrapper for :func:`get_resource_info`."""

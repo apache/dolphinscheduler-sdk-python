@@ -244,7 +244,7 @@ At last, we could execute this workflow code in your terminal like other Python 
 .. note::
 
    If you do not start your DolphinScheduler API server, you could find how to start it in
-   :ref:`start:start Python gateway service` for more detail. Besides attribute :code:`run`, we have attribute
+   :ref:`start:start dolphinscheduler api server` for more detail. Besides attribute :code:`run`, we have attribute
    :code:`submit` for object `Workflow` which just submits workflow to the daemon but does not set
    the workflow schedule information. For more detail, you could see :ref:`concept:workflow`.
 

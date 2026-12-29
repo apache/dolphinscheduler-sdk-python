@@ -70,10 +70,10 @@ def test_create_user():
 
 
 def test_get_user():
-    """Test get user from java gateway."""
+    """Test get user via REST API."""
     user = get_user()
     user_ = User.get_user(user.user_id)
-    assert user_.password == md5(user.password)
+    assert user_.name == user.name
     assert user_.email == user.email
     assert user_.phone == user.phone
     assert user_.status == user.status
@@ -92,7 +92,6 @@ def test_update_user():
         status=2,
     )
     user_ = User.get_user(user.user_id)
-    assert user_.password == md5("test-password-")
     assert user_.email == "test-email-updated@abc.com"
     assert user_.phone == "17366637766"
     assert user_.status == 2

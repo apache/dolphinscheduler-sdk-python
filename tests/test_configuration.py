@@ -20,7 +20,6 @@
 import importlib
 import logging
 import os
-import re
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +34,7 @@ from pydolphinscheduler.configuration import (
 )
 from pydolphinscheduler.exceptions import PyDSConfException
 from pydolphinscheduler.utils.yaml_parser import YamlParser
-from tests.testing.constants import DEV_MODE, ENV_PYDS_HOME, TOKEN
+from tests.testing.constants import DEV_MODE, ENV_PYDS_HOME
 from tests.testing.file import get_file_content
 
 
@@ -171,9 +170,13 @@ def test_get_configs_build_in():
 @pytest.mark.parametrize(
     "key, val, new_val",
     [
-        ("java_gateway.address", "127.0.0.1", "127.1.1.1"),
-        ("java_gateway.port", 25333, 25555),
-        ("java_gateway.auto_convert", True, False),
+        (
+            "api.url",
+            "http://127.0.0.1:12345/dolphinscheduler",
+            "http://127.1.1.1:12345/dolphinscheduler",
+        ),
+        ("api.timeout", 30, 60),
+        ("api.verify_ssl", True, False),
         ("default.user.name", "userPythonGateway", "editUserPythonGateway"),
         ("default.user.password", "userPythonGateway", "editUserPythonGateway"),
         (
@@ -211,9 +214,10 @@ def test_single_config_get_set_not_exists_key():
 @pytest.mark.parametrize(
     "config_name, expect",
     [
-        ("JAVA_GATEWAY_ADDRESS", "127.0.0.1"),
-        ("JAVA_GATEWAY_PORT", 25333),
-        ("JAVA_GATEWAY_AUTO_CONVERT", True),
+        ("API_URL", "http://127.0.0.1:12345/dolphinscheduler"),
+        ("API_TIMEOUT", 30),
+        ("API_VERIFY_SSL", True),
+        ("API_DIALECT", "auto"),
         ("USER_NAME", "userPythonGateway"),
         ("USER_PASSWORD", "userPythonGateway"),
         ("USER_EMAIL", "userPythonGateway@dolphinscheduler.com"),
@@ -235,9 +239,14 @@ def test_get_configuration(config_name: str, expect: Any):
 @pytest.mark.parametrize(
     "config_name, src, dest",
     [
-        ("JAVA_GATEWAY_ADDRESS", "127.0.0.1", "192.168.1.1"),
-        ("JAVA_GATEWAY_PORT", 25333, 25334),
-        ("JAVA_GATEWAY_AUTO_CONVERT", True, False),
+        (
+            "API_URL",
+            "http://127.0.0.1:12345/dolphinscheduler",
+            "http://192.168.1.1:12345/dolphinscheduler",
+        ),
+        ("API_TIMEOUT", 30, 60),
+        ("API_VERIFY_SSL", True, False),
+        ("API_DIALECT", "auto", "v3"),
         ("USER_NAME", "userPythonGateway", "envUserPythonGateway"),
         ("USER_PASSWORD", "userPythonGateway", "envUserPythonGateway"),
         (
@@ -275,15 +284,7 @@ def test_get_configuration_env(config_name: str, src: Any, dest: Any):
 def test_token_alert(caplog):
     """Test alert message in function :func:`token_alert`."""
     with caplog.at_level(logging.WARNING):
-        configuration.token_alert(TOKEN)
-    assert all(
-        [
-            "highly recommend add a token in production, especially you deploy in public network."
-            in caplog.text,
-            re.findall(
-                "Auth token is.*?, highly recommend add a token in production, "
-                "especially you deploy in public network.",
-                caplog.text,
-            ),
-        ]
+        configuration.token_alert(None)
+    assert (
+        "API token is not set, falling back to username/password login." in caplog.text
     )

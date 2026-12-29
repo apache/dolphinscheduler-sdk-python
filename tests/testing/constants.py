@@ -36,6 +36,11 @@ ignore_exec_examples = {
     # TODO activate it when dolphinscheduler default resource center is local file
     "multi_resources_example",
     "task_sql_example",
+    # Require pre-configured K8s namespace / removed PYTORCH plugin / Hive / cross-project setup on DS dev
+    "task_kubernetes_example",
+    "task_pytorch_example",
+    "task_hive_cli_example",
+    "task_dependent_example",
 }
 
 # pydolphinscheduler environment home

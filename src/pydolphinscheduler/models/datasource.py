@@ -23,11 +23,8 @@ import json
 import re
 from dataclasses import dataclass
 
-from py4j.java_gateway import JavaObject
-
-from pydolphinscheduler.java_gateway import gateway
+from pydolphinscheduler.client import DolphinClient, get_default_client
 from pydolphinscheduler.models.connection import Connection
-from pydolphinscheduler.models.meta import ModelMeta
 
 
 @dataclass
@@ -38,11 +35,8 @@ class TaskUsage:
     type: str
 
 
-class Datasource(metaclass=ModelMeta):
-    """Model datasource, communicate with DolphinScheduler API server and convert Java Object into Python.
-
-    We use metaclass :class:`pydolphinscheduler.models.meta.ModelMeta` to convert Java Object into Python.
-    And code in this class just call Java API method.
+class Datasource:
+    """Model datasource, communicate with DolphinScheduler REST API.
 
     You provider database_name contain connection information, it decisions which
     database type and database instance would run task.
@@ -103,26 +97,34 @@ class Datasource(metaclass=ModelMeta):
         self.id = id_
         self.name = name
         self.note = note
-        # TODO try to handle type_ in metaclass
-        self.type_: JavaObject = type_
+        self.type_: str = type_
         self.user_id = user_id
         self.connection_params = connection_params
 
     @classmethod
     def get(
-        cls, datasource_name: str, datasource_type: str | None = None
+        cls,
+        datasource_name: str,
+        datasource_type: str | None = None,
+        client: DolphinClient | None = None,
     ) -> Datasource:
         """Get single datasource.
 
         :param datasource_name: datasource name
         :param datasource_type: datasource type, if not provided, will get datasource by name only
+        :param client: optional DolphinClient instance
         """
-        datasource = gateway.get_datasource(datasource_name, datasource_type)
-        if datasource is None:
-            raise ValueError(
-                f"Datasource with name: {datasource_name} and type: {datasource_type} not found."
-            )
-        return datasource
+        ds = (client or get_default_client()).datasources.get_by_name(
+            datasource_name, datasource_type
+        )
+        return cls(
+            id_=ds["id"],
+            name=ds["name"],
+            note=ds.get("note"),
+            type_=ds["type"],
+            user_id=ds.get("userId"),
+            connection_params=ds.get("connectionParams", "{}"),
+        )
 
     @classmethod
     def get_task_usage_4j(
@@ -153,12 +155,12 @@ class Datasource(metaclass=ModelMeta):
     @property
     def type(self) -> str:
         """Property datasource type."""
-        return self.type_.getDescp()
+        return str(self.type_)
 
     @property
-    def type_code(self) -> str:
-        """Property datasource type."""
-        return self.type_.getCode()
+    def type_code(self) -> int | str | None:
+        """Property datasource type code."""
+        return self._DATABASE_TYPE_MAP.get(str(self.type_).lower(), self.type_)
 
     @property
     def host(self) -> str:

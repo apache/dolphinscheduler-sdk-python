@@ -20,7 +20,7 @@
 from __future__ import annotations
 
 from pydolphinscheduler import configuration
-from pydolphinscheduler.java_gateway import gateway
+from pydolphinscheduler.client import DolphinClient, get_default_client
 from pydolphinscheduler.models import BaseSide
 
 
@@ -32,26 +32,36 @@ class Project(BaseSide):
         name: str = configuration.WORKFLOW_PROJECT,
         description: str | None = None,
         code: int | None = None,
+        client: DolphinClient | None = None,
     ):
         super().__init__(name, description)
         self.code = code
+        self._client = client
+
+    def _api(self):
+        return (self._client or get_default_client()).projects
 
     def create_if_not_exists(self, user=configuration.USER_NAME) -> None:
         """Create Project if not exists."""
-        gateway.create_or_grant_project(user, self.name, self.description)
-        # TODO recover result checker
-        # gateway_result_checker(result, None)
+        project = self._api().get_or_create(self.name, self.description)
+        if isinstance(project, dict):
+            self.code = project.get("code")
 
     @classmethod
-    def get_project_by_name(cls, user=configuration.USER_NAME, name=None) -> Project:
+    def get_project_by_name(
+        cls,
+        user=configuration.USER_NAME,
+        name=None,
+        client: DolphinClient | None = None,
+    ) -> Project:
         """Get Project by name."""
-        project = gateway.query_project_by_name(user, name)
+        project = (client or get_default_client()).projects.get_by_name(name)
         if project is None:
             return cls()
         return cls(
-            name=project.getName(),
-            description=project.getDescription(),
-            code=project.getCode(),
+            name=project.get("name"),
+            description=project.get("description"),
+            code=project.get("code"),
         )
 
     def update(
@@ -62,11 +72,11 @@ class Project(BaseSide):
         description=None,
     ) -> None:
         """Update Project."""
-        gateway.update_project(user, project_code, project_name, description)
+        self._api().update(project_code, project_name, description)
         self.name = project_name
         self.description = description
 
     def delete(self, user=configuration.USER_NAME) -> None:
         """Delete Project."""
-        gateway.delete_project(user, self.code)
+        self._api().delete(self.code)
         self.delete_all()

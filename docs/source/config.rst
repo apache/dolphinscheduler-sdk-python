@@ -46,13 +46,13 @@ how to change them by Bash.
 
 .. code-block:: bash
 
-   # Modify Java Gateway Address
-   export PYDS_JAVA_GATEWAY_ADDRESS="192.168.1.1"
+   # Modify DolphinScheduler REST API URL
+   export PYDS_API_URL="http://192.168.1.1:12345/dolphinscheduler"
 
    # Modify Workflow Default User
    export PYDS_WORKFLOW_USER="custom-user"
 
-After executing the commands above, both ``PYDS_JAVA_GATEWAY_ADDRESS`` and ``PYDS_WORKFLOW_USER`` will be changed.
+After executing the commands above, both ``PYDS_API_URL`` and ``PYDS_WORKFLOW_USER`` will be changed.
 The next time you execute and submit your workflow, it will submit to host `192.168.1.1`, and with workflow's user
 named `custom-user`.
 
@@ -67,8 +67,8 @@ method next to ``os.environ`` statement.
 .. code-block:: python
 
    import os
-   # Modify Java Gateway Address
-   os.environ["PYDS_JAVA_GATEWAY_ADDRESS"] = "192.168.1.1"
+   # Modify DolphinScheduler REST API URL
+   os.environ["PYDS_API_URL"] = "http://192.168.1.1:12345/dolphinscheduler"
 
    # Modify Workflow Default User
    os.environ["PYDS_WORKFLOW_USER"] = "custom-user"
@@ -81,13 +81,19 @@ All environment variables as below, and you could modify their value via `Bash <
 +------------------+------------------------------------+---------------------------------------------------------------------------------------------------------------------+
 | Variable Section | Variable Name                      | description                                                                                                         |
 +==================+====================================+=====================================================================================================================+
-|                  | ``PYDS_JAVA_GATEWAY_AUTH_TOKEN``   | Default Java gateway auth token, should changed to custom value when deploy in public network or in production.     |
+|                  | ``PYDS_API_URL``                   | Base URL of DolphinScheduler REST API server (default ``http://127.0.0.1:12345/dolphinscheduler``).                 |
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_JAVA_GATEWAY_ADDRESS``      | Default Java gateway address, will use its value when it is set.                                                    |
+|                  | ``PYDS_API_TOKEN``                 | Access token generated in DolphinScheduler UI (recommended for production).                                         |
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|   Java Gateway   | ``PYDS_JAVA_GATEWAY_PORT``         | Default Java gateway port, will use its value when it is set.                                                       |
+|                  | ``PYDS_API_USERNAME``              | Username for ``/login`` session authentication when ``PYDS_API_TOKEN`` is not set.                                  |
++   REST API       +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
+|                  | ``PYDS_API_PASSWORD``              | Password for ``/login`` session authentication when ``PYDS_API_TOKEN`` is not set.                                  |
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_JAVA_GATEWAY_AUTO_CONVERT`` | Default boolean Java gateway auto convert, will use its value when it is set.                                       |
+|                  | ``PYDS_API_TIMEOUT``               | HTTP request timeout in seconds (default ``30``).                                                                   |
++                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
+|                  | ``PYDS_API_VERIFY_SSL``            | Whether to verify TLS/SSL certificates (default ``true``).                                                          |
++                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
+|                  | ``PYDS_API_DIALECT``               | API dialect: ``auto``, ``v4`` (3.4+/dev), or ``v3`` (3.2/3.3).                                                      |
 +------------------+------------------------------------+---------------------------------------------------------------------------------------------------------------------+
 |                  | ``PYDS_USER_NAME``                 | Default user name, will use when user's ``name`` when does not specify.                                             |
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
@@ -165,35 +171,33 @@ node of the configuration but could get the parent configuration, there are simp
 
    # Get single configuration in the leaf node,
    # The output look like below:
-   # java_gateway.address = 127.0.0.1
-   pydolphinscheduler config --get java_gateway.address
+   # api.url = http://127.0.0.1:12345/dolphinscheduler
+   pydolphinscheduler config --get api.url
 
    # Get multiple configuration in the leaf node,
    # The output look like below:
-   # java_gateway.address = 127.0.0.1
-   # java_gateway.port = 25333
-   pydolphinscheduler config --get java_gateway.address --get java_gateway.port
+   # api.url = http://127.0.0.1:12345/dolphinscheduler
+   # api.timeout = 30
+   pydolphinscheduler config --get api.url --get api.timeout
 
 
-   # Get parent configuration which contain multiple leaf nodes,
-   # The output look like below:
-   # java_gateway = ordereddict([('address', '127.0.0.1'), ('port', 25333), ('auto_convert', True)])
-   pydolphinscheduler config --get java_gateway
+   # Get parent configuration which contain multiple leaf nodes
+   pydolphinscheduler config --get api
 
    # Set single configuration,
    # The output look like below:
    # Set configuration done.
-   pydolphinscheduler config --set java_gateway.address 192.168.1.1
+   pydolphinscheduler config --set api.url http://192.168.1.1:12345/dolphinscheduler
 
    # Set multiple configuration
    # The output look like below:
    # Set configuration done.
-   pydolphinscheduler config --set java_gateway.address 192.168.1.1 --set java_gateway.port 25334
+   pydolphinscheduler config --set api.url http://192.168.1.1:12345/dolphinscheduler --set api.timeout 60
 
    # Set configuration not in leaf node will fail
    # The output look like below:
    # Raise error.
-   pydolphinscheduler config --set java_gateway 192.168.1.1,25334,True
+   pydolphinscheduler config --set api http://192.168.1.1:12345/dolphinscheduler,60
 
 For more information about our CLI, you could see document :doc:`cli`.
 

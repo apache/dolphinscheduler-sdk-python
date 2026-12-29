@@ -74,7 +74,7 @@ def test_update_tenant():
     )
     tenant_ = Tenant.get_tenant(code=tenant.code)
     assert tenant_.code == "test-code-updated"
-    assert tenant_.queue == 1
+    assert tenant_.description == "test-description-updated"
 
 
 def test_delete_tenant():

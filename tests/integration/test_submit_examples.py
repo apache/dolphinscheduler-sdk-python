@@ -18,6 +18,7 @@
 """Test whether success submit examples DAG to PythonGatewayService."""
 
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -39,7 +40,7 @@ def test_exec_white_list_example(example_path: Path):
     try:
         # Because our task decorator used module ``inspect`` to get the source, and it will
         # raise IOError when call it by built-in function ``exec``, so we change to ``subprocess.check_call``
-        subprocess.check_call(["python", str(example_path)])
+        subprocess.check_call([sys.executable, str(example_path)])
     except subprocess.CalledProcessError:
         raise RuntimeError("Run example %s failed.", example_path.stem)
 
@@ -50,7 +51,7 @@ def test_exec_multiple_times():
     time = 0
     while time < 3:
         try:
-            subprocess.check_call(["python", str(tutorial_path)])
+            subprocess.check_call([sys.executable, str(tutorial_path)])
         except subprocess.CalledProcessError:
             raise RuntimeError("Run example %s failed.", tutorial_path.stem)
         time += 1

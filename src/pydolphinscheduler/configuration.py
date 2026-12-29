@@ -17,6 +17,8 @@
 
 """Configuration module for pydolphinscheduler."""
 
+from __future__ import annotations
+
 import logging
 import os
 from pathlib import Path
@@ -124,21 +126,12 @@ def set_single_config(key: str, value: Any) -> None:
     file.write(content=str(config), to_path=str(config_path()), overwrite=True)
 
 
-def token_alert(auth_token: str) -> None:
-    """Alert when auth token is default token or None or not.
-
-    To avoid user forget to change the default token, we will alert user we they use it.
-    """
-    if auth_token is None:
+def token_alert(auth_token: str | None) -> None:
+    """Alert when API token is not configured."""
+    if not auth_token:
         logger.warning(
-            "Auth token is None, highly recommend add a token in production, "
-            "especially you deploy in public network."
-        )
-    config = get_configs()
-    if config.get("java_gateway.auth_token") == auth_token:
-        logger.warning(
-            "Auth token is default token, highly recommend add a token in production, "
-            "especially you deploy in public network."
+            "API token is not set, falling back to username/password login. "
+            "Highly recommend using an access token in production."
         )
 
 
@@ -164,21 +157,16 @@ def get_bool(val: Any) -> bool:
 #  Set or get multiple configs in single time
 configs: YamlParser = get_configs()
 
-# Java Gateway Settings
-JAVA_GATEWAY_ADDRESS = os.environ.get(
-    "PYDS_JAVA_GATEWAY_ADDRESS", configs.get("java_gateway.address")
+# REST API Settings
+API_URL = os.environ.get("PYDS_API_URL", configs.get("api.url"))
+API_TOKEN = os.environ.get("PYDS_API_TOKEN", configs.get("api.token"))
+API_USERNAME = os.environ.get("PYDS_API_USERNAME", configs.get("api.username"))
+API_PASSWORD = os.environ.get("PYDS_API_PASSWORD", configs.get("api.password"))
+API_TIMEOUT = get_int(os.environ.get("PYDS_API_TIMEOUT", configs.get("api.timeout")))
+API_VERIFY_SSL = get_bool(
+    os.environ.get("PYDS_API_VERIFY_SSL", configs.get("api.verify_ssl"))
 )
-JAVA_GATEWAY_PORT = get_int(
-    os.environ.get("PYDS_JAVA_GATEWAY_PORT", configs.get("java_gateway.port"))
-)
-JAVA_GATEWAY_AUTO_CONVERT = get_bool(
-    os.environ.get(
-        "PYDS_JAVA_GATEWAY_AUTO_CONVERT", configs.get("java_gateway.auto_convert")
-    )
-)
-JAVA_GATEWAY_AUTH_TOKEN = os.environ.get(
-    "PYDS_JAVA_GATEWAY_AUTH_TOKEN", configs.get("java_gateway.auth_token")
-)
+API_DIALECT = os.environ.get("PYDS_API_DIALECT", configs.get("api.dialect"))
 
 # User Settings
 USER_NAME = os.environ.get("PYDS_USER_NAME", configs.get("default.user.name"))

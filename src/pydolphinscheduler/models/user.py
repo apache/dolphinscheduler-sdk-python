@@ -20,7 +20,7 @@
 from __future__ import annotations
 
 from pydolphinscheduler import configuration
-from pydolphinscheduler.java_gateway import gateway
+from pydolphinscheduler.client import DolphinClient, get_default_client
 from pydolphinscheduler.models import BaseSide, Tenant
 
 
@@ -46,6 +46,7 @@ class User(BaseSide):
         tenant: str | None = configuration.USER_TENANT,
         queue: str | None = configuration.WORKFLOW_QUEUE,
         status: int | None = configuration.USER_STATE,
+        client: DolphinClient | None = None,
     ):
         super().__init__(name)
         self.user_id: int | None = None
@@ -55,47 +56,55 @@ class User(BaseSide):
         self.tenant = tenant
         self.queue = queue
         self.status = status
+        self._client = client
 
-    def create_tenant_if_not_exists(self) -> None:
-        """Create tenant object."""
-        tenant = Tenant(name=self.tenant, queue=self.queue)
+    def _get_client(self) -> DolphinClient:
+        return self._client or get_default_client()
+
+    def create_tenant_if_not_exists(self) -> int | None:
+        """Create tenant object if not exists and return tenant_id."""
+        tenant = Tenant(name=self.tenant, queue=self.queue, client=self._client)
         tenant.create_if_not_exists(self.queue)
+        return tenant.tenant_id
 
     def create_if_not_exists(self, **kwargs):
         """Create User if not exists."""
-        # Should make sure queue already exists.
-        self.create_tenant_if_not_exists()
-        user = gateway.create_user(
-            self.name,
-            self.password,
-            self.email,
-            self.phone,
-            self.tenant,
-            self.queue,
-            self.status,
+        tenant_id = self.create_tenant_if_not_exists() or 0
+        client = self._get_client()
+        page = client.users.list_paging(search_val=self.name)
+        items = page.get("totalList", []) if isinstance(page, dict) else (page or [])
+        for existing in items:
+            if existing.get("userName") == self.name:
+                self.user_id = existing.get("id")
+                return
+        user = client.users.create(
+            user_name=self.name,
+            user_password=self.password,
+            email=self.email,
+            tenant_id=tenant_id,
+            phone=self.phone,
+            state=self.status,
         )
-        self.user_id = user.getId()
-        # TODO recover result checker
-        # gateway_result_checker(result, None)
+        self.user_id = user.get("id")
 
     @classmethod
-    def get_user(cls, user_id) -> User:
+    def get_user(cls, user_id: int, client: DolphinClient | None = None) -> User:
         """Get User."""
-        user = gateway.query_user(user_id)
+        user = (client or get_default_client()).users.get_by_id(user_id)
         if user is None:
             return cls("")
-        user_id = user.getId()
-        user = cls(
-            name=user.getUserName(),
-            password=user.getUserPassword(),
-            email=user.getEmail(),
-            phone=user.getPhone(),
-            tenant=user.getTenantCode(),
-            queue=user.getQueueName(),
-            status=user.getState(),
+        uid = user.get("id")
+        obj = cls(
+            name=user.get("userName"),
+            password=user.get("userPassword"),
+            email=user.get("email"),
+            phone=user.get("phone"),
+            tenant=user.get("tenantCode"),
+            queue=user.get("queueName"),
+            status=user.get("state"),
         )
-        user.user_id = user_id
-        return user
+        obj.user_id = uid
+        return obj
 
     def update(
         self,
@@ -107,24 +116,28 @@ class User(BaseSide):
         status=None,
     ) -> None:
         """Update User."""
-        user = gateway.update_user(
-            self.name,
-            password,
-            email,
-            phone,
-            tenant,
-            queue,
-            status,
+        client = self._get_client()
+        tenant_code = tenant or self.tenant
+        tenant_obj = client.tenants.get_by_code(tenant_code) if tenant_code else None
+        tenant_id = tenant_obj.get("id") if tenant_obj else 0
+        user = client.users.update(
+            user_id=self.user_id,
+            user_name=self.name,
+            user_password=password or self.password,
+            email=email or self.email,
+            tenant_id=tenant_id,
+            phone=phone if phone is not None else self.phone,
+            state=status if status is not None else self.status,
         )
-        self.user_id = user.getId()
-        self.name = user.getUserName()
-        self.password = user.getUserPassword()
-        self.email = user.getEmail()
-        self.phone = user.getPhone()
-        self.queue = user.getQueueName()
-        self.status = user.getState()
+        self.user_id = user.get("id")
+        self.name = user.get("userName")
+        self.password = user.get("userPassword")
+        self.email = user.get("email")
+        self.phone = user.get("phone")
+        self.queue = user.get("queueName")
+        self.status = user.get("state")
 
     def delete(self) -> None:
         """Delete User."""
-        gateway.delete_user(self.name, self.user_id)
+        self._get_client().users.delete(self.user_id)
         self.delete_all()
