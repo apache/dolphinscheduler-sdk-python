@@ -25,6 +25,8 @@ github:
     - api
   features:
     issues: true
+  dependabot_alerts: true
+  dependabot_updates: true
   enabled_merge_buttons:
     squash: true
     merge: false
