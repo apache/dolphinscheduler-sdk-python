@@ -133,9 +133,7 @@ def test_custom_datax_get_define(json_template):
     "pydolphinscheduler.core.task.Task.gen_code_and_version",
     return_value=(123, 1),
 )
-def test_resources_local_datax_command_content(
-    mock_code_version, attr, expect, setup_crt_first
-):
+def test_resources_local_datax_command_content(mock_code_version, attr, expect, setup_crt_first):
     """Test task datax sql content through the local resource plug-in."""
     datax = DataX(**attr)
     assert expect == getattr(datax, "sql")
@@ -168,9 +166,7 @@ def test_resources_local_datax_command_content(
     "pydolphinscheduler.core.task.Task.gen_code_and_version",
     return_value=(123, 1),
 )
-def test_resources_local_custom_datax_command_content(
-    mock_code_version, attr, expect, setup_crt_first
-):
+def test_resources_local_custom_datax_command_content(mock_code_version, attr, expect, setup_crt_first):
     """Test task CustomDataX json content through the local resource plug-in."""
     custom_datax = CustomDataX(**attr)
     assert expect == getattr(custom_datax, "json")
@@ -205,7 +201,7 @@ def test_datax_get_define_cpu_and_memory(mock_datasource, resource_limit):
             datatarget_name,
             command,
             target_table,
-            **resource_limit
+            **resource_limit,
         )
         assert "cpuQuota" in datax.get_define()
         assert "memoryMax" in datax.get_define()
@@ -234,18 +230,12 @@ def test_custom_datax_get_define_cpu_and_memory(resource_limit):
         "pydolphinscheduler.core.task.Task.gen_code_and_version",
         return_value=(code, version),
     ):
-        custom_datax = CustomDataX(
-            "test_custom_datax_get_define", "json_template", **resource_limit
-        )
+        custom_datax = CustomDataX("test_custom_datax_get_define", "json_template", **resource_limit)
         assert "cpuQuota" in custom_datax.get_define()
         assert "memoryMax" in custom_datax.get_define()
 
         if "cpuQuota" in resource_limit:
-            assert custom_datax.get_define()["cpuQuota"] == resource_limit.get(
-                "cpu_quota"
-            )
+            assert custom_datax.get_define()["cpuQuota"] == resource_limit.get("cpu_quota")
 
         if "memoryMax" in resource_limit:
-            assert custom_datax.get_define()["memoryMax"] == resource_limit.get(
-                "memory_max"
-            )
+            assert custom_datax.get_define()["memoryMax"] == resource_limit.get("memory_max")

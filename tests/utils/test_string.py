@@ -37,9 +37,7 @@ from pydolphinscheduler.utils.string import attr2camel, class_name2camel, snake2
 )
 def test_snake2camel(snake: str, expect: str):
     """Test function snake2camel, this is a base function for utils.string."""
-    assert expect == snake2camel(
-        snake
-    ), f"Test case {snake} do no return expect result {expect}."
+    assert expect == snake2camel(snake), f"Test case {snake} do no return expect result {expect}."
 
 
 @pytest.mark.parametrize(
@@ -60,9 +58,9 @@ def test_attr2camel(attr: str, expects: tuple):
     """Test function attr2camel."""
     for idx, expect in enumerate(expects):
         include_private = idx % 2 == 0
-        assert expect == attr2camel(
-            attr, include_private
-        ), f"Test case {attr} do no return expect result {expect} when include_private is {include_private}."
+        assert expect == attr2camel(attr, include_private), (
+            f"Test case {attr} do no return expect result {expect} when include_private is {include_private}."
+        )
 
 
 @pytest.mark.parametrize(
@@ -82,6 +80,6 @@ def test_attr2camel(attr: str, expects: tuple):
 )
 def test_class_name2camel(class_name: str, expect: str):
     """Test function class_name2camel."""
-    assert expect == class_name2camel(
-        class_name
-    ), f"Test case {class_name} do no return expect result {expect}."
+    assert expect == class_name2camel(class_name), (
+        f"Test case {class_name} do no return expect result {expect}."
+    )

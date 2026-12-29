@@ -33,11 +33,11 @@ PyDolphinScheduler is the official Python SDK for [Apache DolphinScheduler](http
 
 ## Tech Stack
 
-- **Python**: `>= 3.9` (CI tests `3.10`–`3.14` across Linux, macOS, and Windows).
+- **Python**: `>= 3.10` (CI tests `3.10`–`3.14` across Linux, macOS, and Windows).
 - **HTTP & Serialization**: `httpx>=0.24.0`, `ruamel.yaml`.
 - **CLI & Packaging**: `click>=8.0.0`, `setuptools>=42`, `packaging>=21.3`.
 - **Storage / Resource Plugins**: `boto3`, `oss2`, `python-gitlab`.
-- **Testing & Quality**: `pytest`, `pytest-cov`, `respx` (HTTP mocking), `freezegun`, `coverage` (minimum 90% required), `black`, `ruff`, `tox`, `sphinx`.
+- **Testing & Quality**: `pytest`, `pytest-cov`, `respx` (HTTP mocking), `freezegun`, `coverage` (minimum 90% required), `ruff`, `sphinx`, managed via `uv` and `pyproject.toml`.
 
 ---
 
@@ -78,47 +78,38 @@ examples/yaml_define/  # YAML workflow examples
 ### Environment Setup
 
 ```shell
-python -m pip install -e '.[dev]'
+uv sync
 ```
 
 ### Linting & Formatting
 
-Code style is enforced with `black` and `ruff` (line length `110`, target `py39`, Google-style docstrings configured in `.ruff.toml`):
+Code style is enforced with `ruff` (line length `110`, target `py310`, Google-style docstrings configured in `pyproject.toml`):
 
 ```shell
 # Auto-format and fix lint issues
-python -m black .
-python -m ruff check --fix .
+uv run ruff format .
+uv run ruff check --fix .
 
 # Check only (CI mode)
-python -m black --check .
-python -m ruff check .
-
-# Or via tox
-tox -e auto-lint
-tox -e lint
+uv run ruff format --check .
+uv run ruff check .
 ```
 
 ### Unit Tests & Coverage
 
-Unit tests exclude `tests/integration/` and `tests/testing/` (configured in `setup.cfg`) and require `>= 90%` coverage:
+Unit tests exclude `tests/integration/` and `tests/testing/` (configured in `pyproject.toml`) and require `>= 90%` coverage:
 
 ```shell
-python -m pytest --cov=pydolphinscheduler --cov-report term --cov-report xml:coverage.xml tests/
+uv run pytest --cov=pydolphinscheduler --cov-report term --cov-report xml:coverage.xml tests/
 
 # Run a specific test file
-python -m pytest tests/client/test_http.py
-
-# Or via tox
-tox -e code-test
+uv run pytest tests/client/test_http.py
 ```
 
 ### Documentation Build
 
 ```shell
-make -C docs clean && make -C docs html
-# Or via tox
-tox -e doc-build
+uv run make -C docs clean && uv run make -C docs html
 ```
 
 ### Integration Tests
@@ -126,9 +117,9 @@ tox -e doc-build
 Integration tests in `tests/integration/` require a DolphinScheduler standalone server (via Docker, or an already-running server when `skip_launch_docker=true` is set):
 
 ```shell
-tox -e integrate-test
+uv run pytest tests/integration/
 # Against an already-running local server:
-tox -e local-integrate-test
+skip_launch_docker=true uv run pytest tests/integration/
 ```
 
 In GitHub Pull Requests, integration tests are skipped by default unless `[run-it]` is included in the commit message.

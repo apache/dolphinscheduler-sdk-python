@@ -60,6 +60,4 @@ def resolve_dialect(name: str | None) -> ApiDialect:
         return V3_DIALECT
     if normalized in ("v4", "auto"):
         return V4_DIALECT
-    raise ValueError(
-        f"Unsupported API dialect: {name!r}. Expected 'auto', 'v4', or 'v3'."
-    )
+    raise ValueError(f"Unsupported API dialect: {name!r}. Expected 'auto', 'v4', or 'v3'.")

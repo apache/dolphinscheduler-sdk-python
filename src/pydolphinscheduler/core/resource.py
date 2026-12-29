@@ -59,9 +59,7 @@ class Resource(Base):
     def create_or_update_resource(self, client: DolphinClient | None = None):
         """Create or update resource via DolphinScheduler REST API."""
         if not self.content:
-            raise PyDSParamException(
-                "`content` is required when create or update resource."
-            )
+            raise PyDSParamException("`content` is required when create or update resource.")
         return (client or get_default_client()).resources.create_or_update(
             self.name,
             self.content,

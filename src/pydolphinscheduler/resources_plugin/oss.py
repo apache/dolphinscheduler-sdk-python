@@ -71,8 +71,6 @@ class OSS(ResourcePlugin, Bucket):
         path = urljoin(self.prefix, suf)
         self.get_bucket_file_info(path)
         auth = oss2.Auth(self.access_key_id, self.access_key_secret)
-        bucket = oss2.Bucket(
-            auth, self._bucket_file_info.endpoint, self._bucket_file_info.bucket
-        )
+        bucket = oss2.Bucket(auth, self._bucket_file_info.endpoint, self._bucket_file_info.bucket)
         result = bucket.get_object(self._bucket_file_info.file_path).read().decode()
         return result.read().decode()

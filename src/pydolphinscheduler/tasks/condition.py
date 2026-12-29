@@ -127,9 +127,7 @@ class ConditionOperator(Base):
         """Overwrite Base.get_define to get task Condition specific get define."""
         attr = self.set_define_attr()
         dependent_define_attr = self._DEFINE_ATTR.union({attr})
-        return super().get_define_custom(
-            camel_attr=True, custom_attr=dependent_define_attr
-        )
+        return super().get_define_custom(camel_attr=True, custom_attr=dependent_define_attr)
 
 
 class And(ConditionOperator):

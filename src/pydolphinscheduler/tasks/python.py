@@ -64,9 +64,7 @@ class Python(WorkerResourceMixin, BatchTask):
     ext: set = {".py"}
     ext_attr: str | types.FunctionType = "_definition"
 
-    def __init__(
-        self, name: str, definition: str | types.FunctionType, *args, **kwargs
-    ):
+    def __init__(self, name: str, definition: str | types.FunctionType, *args, **kwargs):
         self._definition = definition
         super().__init__(name, TaskType.PYTHON, *args, **kwargs)
         self.add_attr(**kwargs)
@@ -90,9 +88,7 @@ class Python(WorkerResourceMixin, BatchTask):
                 return definition
             # Keep function str and function callable always have one blank line
             func_str = (
-                f"{definition}{find[0]}()"
-                if definition.endswith("\n")
-                else f"{definition}\n{find[0]}()"
+                f"{definition}{find[0]}()" if definition.endswith("\n") else f"{definition}\n{find[0]}()"
             )
         return func_str
 

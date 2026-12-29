@@ -198,9 +198,7 @@ def test_get_error(task_type):
 )
 @patch.object(Workflow, "run")
 @patch.object(Workflow, "submit")
-def test_get_create_workflow(
-    prun, psubmit, dep_item, db_info, resource_info, yaml_file
-):
+def test_get_create_workflow(prun, psubmit, dep_item, db_info, resource_info, yaml_file):
     """Test create_workflow function to parse example YAML file."""
     yaml_file_path = Path(path_yaml_example).joinpath(yaml_file)
     with patch(

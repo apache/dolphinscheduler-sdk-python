@@ -30,9 +30,7 @@ class BucketFileInfo:
     :param file_path: A string representing the bucket file path.
     """
 
-    def __init__(
-        self, bucket: str | None = None, file_path: str | None = None, *args, **kwargs
-    ):
+    def __init__(self, bucket: str | None = None, file_path: str | None = None, *args, **kwargs):
         self.bucket = bucket
         self.file_path = file_path
 
@@ -64,9 +62,7 @@ class S3FileInfo(BucketFileInfo):
     :param file_path: A string representing the S3 file path.
     """
 
-    def __init__(
-        self, bucket: str | None = None, file_path: str | None = None, *args, **kwargs
-    ):
+    def __init__(self, bucket: str | None = None, file_path: str | None = None, *args, **kwargs):
         super().__init__(bucket=bucket, file_path=file_path, *args, **kwargs)
 
 

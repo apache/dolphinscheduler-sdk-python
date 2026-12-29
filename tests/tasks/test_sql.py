@@ -110,16 +110,12 @@ def test_get_stm_list(stm, expected) -> None:
     "pydolphinscheduler.models.datasource.Datasource.get_task_usage_4j",
     return_value=TaskUsage(id=1, type="mock_type"),
 )
-def test_get_sql_type(
-    mock_datasource, mock_code_version, sql, param_sql_type, sql_type
-):
+def test_get_sql_type(mock_datasource, mock_code_version, sql, param_sql_type, sql_type):
     """Test property sql_type could return correct type."""
     name = "test_get_sql_type"
     datasource_name = "test_datasource"
     task = Sql(name, datasource_name, sql, sql_type=param_sql_type)
-    assert (
-        sql_type == task.sql_type
-    ), f"Sql {sql} expect sql type is {sql_type} but got {task.sql_type}"
+    assert sql_type == task.sql_type, f"Sql {sql} expect sql type is {sql_type} but got {task.sql_type}"
 
 
 @pytest.mark.parametrize(
@@ -209,9 +205,7 @@ def test_sql_get_define(mock_datasource):
     "pydolphinscheduler.core.task.Task.gen_code_and_version",
     return_value=(123, 1),
 )
-def test_resources_local_sql_command_content(
-    mock_code_version, attr, expect, setup_crt_first
-):
+def test_resources_local_sql_command_content(mock_code_version, attr, expect, setup_crt_first):
     """Test sql content through the local resource plug-in."""
     sql = Sql(**attr)
     assert expect == getattr(sql, "sql")

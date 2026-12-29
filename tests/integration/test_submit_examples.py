@@ -29,11 +29,7 @@ from tests.testing.path import path_example
 
 @pytest.mark.parametrize(
     "example_path",
-    [
-        path
-        for path in path_example.iterdir()
-        if path.is_file() and path.stem not in ignore_exec_examples
-    ],
+    [path for path in path_example.iterdir() if path.is_file() and path.stem not in ignore_exec_examples],
 )
 def test_exec_white_list_example(example_path: Path):
     """Test execute examples and submit DAG to PythonGatewayService."""

@@ -40,9 +40,7 @@ def test_workflow_submit_does_not_create_user_or_tenant():
     users_route = respx.post(f"{BASE_URL}/users/create").mock(return_value=_ok())
     tenants_route = respx.post(f"{BASE_URL}/tenants").mock(return_value=_ok())
 
-    respx.get(f"{BASE_URL}/projects").mock(
-        return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]})
-    )
+    respx.get(f"{BASE_URL}/projects").mock(return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]}))
     respx.get(f"{BASE_URL}/projects/10/workflow-definition/query-by-name").mock(
         side_effect=[
             httpx.Response(200, json={"code": "10001", "msg": "not exist"}),
@@ -50,18 +48,10 @@ def test_workflow_submit_does_not_create_user_or_tenant():
             _ok({"workflowDefinition": {"id": 1, "code": 2001, "name": "my_wf"}}),
         ]
     )
-    respx.get(f"{BASE_URL}/projects/10/task-definition/gen-task-codes").mock(
-        return_value=_ok([1001])
-    )
-    respx.post(f"{BASE_URL}/projects/10/workflow-definition").mock(
-        return_value=_ok({"code": 2001})
-    )
-    respx.post(f"{BASE_URL}/projects/10/workflow-definition/2001/release").mock(
-        return_value=_ok(True)
-    )
-    respx.post(f"{BASE_URL}/projects/10/executors/start-workflow-instance").mock(
-        return_value=_ok([888])
-    )
+    respx.get(f"{BASE_URL}/projects/10/task-definition/gen-task-codes").mock(return_value=_ok([1001]))
+    respx.post(f"{BASE_URL}/projects/10/workflow-definition").mock(return_value=_ok({"code": 2001}))
+    respx.post(f"{BASE_URL}/projects/10/workflow-definition/2001/release").mock(return_value=_ok(True))
+    respx.post(f"{BASE_URL}/projects/10/executors/start-workflow-instance").mock(return_value=_ok([888]))
 
     with DolphinClient(url=BASE_URL, token="tok") as client:
         with Workflow(name="my_wf", project="proj", client=client) as wf:
@@ -98,9 +88,7 @@ def test_models_crud_and_resource_with_client():
     respx.put(f"{BASE_URL}/resources/update-content").mock(return_value=_ok())
 
     respx.get(f"{BASE_URL}/projects").mock(
-        return_value=_ok(
-            {"totalList": [{"code": 10, "name": "p1", "description": "d"}]}
-        )
+        return_value=_ok({"totalList": [{"code": 10, "name": "p1", "description": "d"}]})
     )
     respx.put(f"{BASE_URL}/projects/10").mock(return_value=_ok(True))
     respx.delete(f"{BASE_URL}/projects/10").mock(return_value=_ok(True))
@@ -112,9 +100,7 @@ def test_models_crud_and_resource_with_client():
     respx.delete(f"{BASE_URL}/tenants/2").mock(return_value=_ok(True))
 
     respx.get(f"{BASE_URL}/users/list-paging").mock(
-        return_value=_ok(
-            {"totalList": [{"id": 5, "userName": "u1", "email": "a@b.c", "state": 1}]}
-        )
+        return_value=_ok({"totalList": [{"id": 5, "userName": "u1", "email": "a@b.c", "state": 1}]})
     )
     respx.post(f"{BASE_URL}/users/update").mock(
         return_value=_ok({"id": 5, "userName": "u1", "email": "a@b.c", "state": 1})

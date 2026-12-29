@@ -47,9 +47,7 @@ class Tenant(BaseSide):
     def _api(self):
         return (self._client or get_default_client()).tenants
 
-    def create_if_not_exists(
-        self, queue_name: str | None = None, user=configuration.USER_NAME
-    ) -> None:
+    def create_if_not_exists(self, queue_name: str | None = None, user=configuration.USER_NAME) -> None:
         """Create Tenant if not exists."""
         tenant = self._api().get_by_code(self.name)
         if tenant is None:
@@ -71,9 +69,7 @@ class Tenant(BaseSide):
             queue=tenant.get("queueId"),
         )
 
-    def update(
-        self, user=configuration.USER_NAME, code=None, queue_id=None, description=None
-    ) -> None:
+    def update(self, user=configuration.USER_NAME, code=None, queue_id=None, description=None) -> None:
         """Update Tenant."""
         self._api().update(self.tenant_id, code, description)
         self.queue = str(queue_id) if queue_id is not None else self.queue

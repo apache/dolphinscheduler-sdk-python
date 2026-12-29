@@ -56,9 +56,7 @@ def test_config_init(teardown_file_env, home):
     if home:
         os.environ[ENV_PYDS_HOME] = home
     elif DEV_MODE:
-        pytest.skip(
-            "Avoid delete ~/pydolphinscheduler/config.yaml by accident when test locally."
-        )
+        pytest.skip("Avoid delete ~/pydolphinscheduler/config.yaml by accident when test locally.")
 
     config_file_path = config_path()
     assert not config_file_path.exists()

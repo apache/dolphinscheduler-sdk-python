@@ -79,7 +79,5 @@ def test_write_overwrite_error(setup_crt_first):
     assert Path(file_path).exists()
 
     new_content = f"new_{content}"
-    with pytest.raises(
-        FileExistsError, match=".*already exists and you choose not overwrite mode\\."
-    ):
+    with pytest.raises(FileExistsError, match=".*already exists and you choose not overwrite mode\\."):
         file.write(content=new_content, to_path=file_path)

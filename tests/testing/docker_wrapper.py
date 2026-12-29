@@ -35,9 +35,7 @@ class DockerWrapper:
     :param image: The image to create docker container.
     """
 
-    def __init__(
-        self, image: str, container_name: str, environment: dict | None = None
-    ):
+    def __init__(self, image: str, container_name: str, environment: dict | None = None):
         self._client = docker.from_env()
         self.image = image
         self.container_name = container_name
@@ -61,9 +59,7 @@ class DockerWrapper:
             **kwargs,
         )
 
-    def run_until_log(
-        self, log: str, remove_exists: bool | None = True, *args, **kwargs
-    ) -> Container:
+    def run_until_log(self, log: str, remove_exists: bool | None = True, *args, **kwargs) -> Container:
         """Create and run a new container, return when specific log appear.
 
         It will call :func:`run` inside this method. And after container started, it would not
@@ -101,9 +97,7 @@ class DockerWrapper:
 
     def remove_container(self):
         """Remove container which already running."""
-        containers = self._client.containers.list(
-            all=True, filters={"name": self.container_name}
-        )
+        containers = self._client.containers.list(all=True, filters={"name": self.container_name})
         if containers:
             for container in containers:
                 container.remove(force=True)

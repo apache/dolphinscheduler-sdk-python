@@ -35,9 +35,7 @@ class Task(SourceTask):
 class TaskWithCode(SourceTask):
     """Mock class :class:`pydolphinscheduler.core.task.Task` and it return some code and version."""
 
-    def __init__(
-        self, name: str, task_type: str, code: int, version: int, *args, **kwargs
-    ):
+    def __init__(self, name: str, task_type: str, code: int, version: int, *args, **kwargs):
         self._constant_code = code
         self._constant_version = version
         super().__init__(name, task_type, *args, **kwargs)

@@ -73,7 +73,8 @@ expects = [
     },
 ]
 
-param = ["""#example
+param = [
+    """#example
 name:
   # details
   family: Smith   # very common
@@ -81,7 +82,8 @@ name:
   mark:
     name_mark:
       key: value
-"""]
+"""
+]
 
 with open(path_default_config_yaml) as f:
     param.append(f.read())
@@ -109,19 +111,9 @@ def test_yaml_parser_specific_delimiter(src: str, delimiter: str, expect: dict):
         return key.replace(".", delimiter)
 
     yaml_parser = YamlParser(src, delimiter=delimiter)
+    assert all([expect[key][0] == yaml_parser[ch_dl(key)] for key in expect if expect[key] != "no need test"])
     assert all(
-        [
-            expect[key][0] == yaml_parser[ch_dl(key)]
-            for key in expect
-            if expect[key] != "no need test"
-        ]
-    )
-    assert all(
-        [
-            expect[key][0] == yaml_parser.get(ch_dl(key))
-            for key in expect
-            if expect[key] != "no need test"
-        ]
+        [expect[key][0] == yaml_parser.get(ch_dl(key)) for key in expect if expect[key] != "no need test"]
     )
 
 
@@ -141,12 +133,10 @@ def test_yaml_parser_specific_delimiter(src: str, delimiter: str, expect: dict):
 def test_yaml_parser_contains(src: str, expect: dict):
     """Test magic function :func:`YamlParser.__contain__` also with `key in obj` syntax."""
     yaml_parser = YamlParser(src)
-    assert len(expect.keys()) == len(
-        yaml_parser.dict_parser.keys()
-    ), "Parser keys length not equal to expect keys length"
-    assert all(
-        [key in yaml_parser for key in expect]
-    ), "Parser keys not equal to expect keys"
+    assert len(expect.keys()) == len(yaml_parser.dict_parser.keys()), (
+        "Parser keys length not equal to expect keys length"
+    )
+    assert all([key in yaml_parser for key in expect]), "Parser keys not equal to expect keys"
 
 
 @pytest.mark.parametrize(
@@ -165,20 +155,8 @@ def test_yaml_parser_contains(src: str, expect: dict):
 def test_yaml_parser_get(src: str, expect: dict):
     """Test magic function :func:`YamlParser.__getitem__` also with `obj[key]` syntax."""
     yaml_parser = YamlParser(src)
-    assert all(
-        [
-            expect[key][0] == yaml_parser[key]
-            for key in expect
-            if expect[key] != "no need test"
-        ]
-    )
-    assert all(
-        [
-            expect[key][0] == yaml_parser.get(key)
-            for key in expect
-            if expect[key] != "no need test"
-        ]
-    )
+    assert all([expect[key][0] == yaml_parser[key] for key in expect if expect[key] != "no need test"])
+    assert all([expect[key][0] == yaml_parser.get(key) for key in expect if expect[key] != "no need test"])
 
 
 @pytest.mark.parametrize(

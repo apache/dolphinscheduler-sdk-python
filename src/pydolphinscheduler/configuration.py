@@ -89,9 +89,7 @@ def get_single_config(key: str) -> Any:
     """
     config = get_configs()
     if key not in config:
-        raise PyDSConfException(
-            "Configuration path %s do not exists. Can not get configuration.", key
-        )
+        raise PyDSConfException("Configuration path %s do not exists. Can not get configuration.", key)
     return config[key]
 
 
@@ -119,9 +117,7 @@ def set_single_config(key: str, value: Any) -> None:
     """
     config = get_configs()
     if key not in config:
-        raise PyDSConfException(
-            "Configuration path %s do not exists. Can not set configuration.", key
-        )
+        raise PyDSConfException("Configuration path %s do not exists. Can not set configuration.", key)
     config[key] = value
     file.write(content=str(config), to_path=str(config_path()), overwrite=True)
 
@@ -163,42 +159,28 @@ API_TOKEN = os.environ.get("PYDS_API_TOKEN", configs.get("api.token"))
 API_USERNAME = os.environ.get("PYDS_API_USERNAME", configs.get("api.username"))
 API_PASSWORD = os.environ.get("PYDS_API_PASSWORD", configs.get("api.password"))
 API_TIMEOUT = get_int(os.environ.get("PYDS_API_TIMEOUT", configs.get("api.timeout")))
-API_VERIFY_SSL = get_bool(
-    os.environ.get("PYDS_API_VERIFY_SSL", configs.get("api.verify_ssl"))
-)
+API_VERIFY_SSL = get_bool(os.environ.get("PYDS_API_VERIFY_SSL", configs.get("api.verify_ssl")))
 API_DIALECT = os.environ.get("PYDS_API_DIALECT", configs.get("api.dialect"))
 
 # User Settings
 USER_NAME = os.environ.get("PYDS_USER_NAME", configs.get("default.user.name"))
-USER_PASSWORD = os.environ.get(
-    "PYDS_USER_PASSWORD", configs.get("default.user.password")
-)
+USER_PASSWORD = os.environ.get("PYDS_USER_PASSWORD", configs.get("default.user.password"))
 USER_EMAIL = os.environ.get("PYDS_USER_EMAIL", configs.get("default.user.email"))
 USER_TENANT = os.environ.get("PYDS_USER_TENANT", configs.get("default.user.tenant"))
 USER_PHONE = str(os.environ.get("PYDS_USER_PHONE", configs.get("default.user.phone")))
-USER_STATE = get_int(
-    os.environ.get("PYDS_USER_STATE", configs.get("default.user.state"))
-)
+USER_STATE = get_int(os.environ.get("PYDS_USER_STATE", configs.get("default.user.state")))
 
 # Workflow Settings
-WORKFLOW_PROJECT = os.environ.get(
-    "PYDS_WORKFLOW_PROJECT", configs.get("default.workflow.project")
-)
-WORKFLOW_USER = os.environ.get(
-    "PYDS_WORKFLOW_USER", configs.get("default.workflow.user")
-)
-WORKFLOW_QUEUE = os.environ.get(
-    "PYDS_WORKFLOW_QUEUE", configs.get("default.workflow.queue")
-)
+WORKFLOW_PROJECT = os.environ.get("PYDS_WORKFLOW_PROJECT", configs.get("default.workflow.project"))
+WORKFLOW_USER = os.environ.get("PYDS_WORKFLOW_USER", configs.get("default.workflow.user"))
+WORKFLOW_QUEUE = os.environ.get("PYDS_WORKFLOW_QUEUE", configs.get("default.workflow.queue"))
 WORKFLOW_RELEASE_STATE = os.environ.get(
     "PYDS_WORKFLOW_RELEASE_STATE", configs.get("default.workflow.release_state")
 )
 WORKFLOW_WORKER_GROUP = os.environ.get(
     "PYDS_WORKFLOW_WORKER_GROUP", configs.get("default.workflow.worker_group")
 )
-WORKFLOW_TIME_ZONE = os.environ.get(
-    "PYDS_WORKFLOW_TIME_ZONE", configs.get("default.workflow.time_zone")
-)
+WORKFLOW_TIME_ZONE = os.environ.get("PYDS_WORKFLOW_TIME_ZONE", configs.get("default.workflow.time_zone"))
 WORKFLOW_WARNING_TYPE = os.environ.get(
     "PYDS_WORKFLOW_WARNING_TYPE", configs.get("default.workflow.warning_type")
 )

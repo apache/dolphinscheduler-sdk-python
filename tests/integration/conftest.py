@@ -41,9 +41,7 @@ def docker_setup_teardown():
     if os.environ.get("skip_launch_docker") == "true":
         yield True
     else:
-        image = os.environ.get(
-            "DS_DOCKER_IMAGE", "apache/dolphinscheduler-standalone-server:dev"
-        )
+        image = os.environ.get("DS_DOCKER_IMAGE", "apache/dolphinscheduler-standalone-server:dev")
         docker_wrapper = DockerWrapper(
             image=image,
             container_name="ci-dolphinscheduler-standalone-server",
@@ -55,9 +53,7 @@ def docker_setup_teardown():
         if not docker_wrapper.images_exists:
             docker_wrapper._client.images.pull(image)
         ports = {"12345/tcp": 12345}
-        container = docker_wrapper.run_until_log(
-            log="Started ServerConnector", tty=True, ports=ports
-        )
+        container = docker_wrapper.run_until_log(log="Started ServerConnector", tty=True, ports=ports)
         assert container is not None
         yield
         container_logs = container.logs()

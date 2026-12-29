@@ -103,22 +103,15 @@ class Http(BatchTask):
         super().__init__(name, TaskType.HTTP, *args, **kwargs)
         self.url = url
         if not hasattr(HttpMethod, http_method):
-            raise PyDSParamException(
-                "Parameter http_method %s not support.", http_method
-            )
+            raise PyDSParamException("Parameter http_method %s not support.", http_method)
 
         self.http_method = http_method
         self._http_params = http_params
 
         if not hasattr(HttpCheckCondition, http_check_condition):
-            raise PyDSParamException(
-                "Parameter http_check_condition %s not support.", http_check_condition
-            )
+            raise PyDSParamException("Parameter http_check_condition %s not support.", http_check_condition)
         self.http_check_condition = http_check_condition
-        if (
-            http_check_condition != HttpCheckCondition.STATUS_CODE_DEFAULT
-            and condition is None
-        ):
+        if http_check_condition != HttpCheckCondition.STATUS_CODE_DEFAULT and condition is None:
             raise PyDSParamException(
                 "Parameter condition must provider if http_check_condition not equal to STATUS_CODE_DEFAULT"
             )
@@ -130,16 +123,12 @@ class Http(BatchTask):
     def http_params(self) -> list[dict]:
         """Keep typed HTTP entries separate from the dictionary shorthand."""
         if not isinstance(self._http_params, list):
-            return ParameterHelper.convert_params(
-                self._http_params, direction=Direction.IN
-            )
+            return ParameterHelper.convert_params(self._http_params, direction=Direction.IN)
 
         params = []
         for index, entry in enumerate(self._http_params):
             if not isinstance(entry, dict) or not {"prop", "value"}.issubset(entry):
-                raise PyDSParamException(
-                    f"http_params[{index}] must be a mapping with prop and value"
-                )
+                raise PyDSParamException(f"http_params[{index}] must be a mapping with prop and value")
 
             kind = entry.get("httpParametersType")
             if isinstance(kind, str):

@@ -44,9 +44,7 @@ TEST_TASK_TYPE = "test-task-type"
 def test_workflow_key_attr(func):
     """Test workflow have specific functions or attributes."""
     with Workflow(TEST_WORKFLOW_NAME) as workflow:
-        assert hasattr(
-            workflow, func
-        ), f"Workflow instance don't have attribute `{func}`"
+        assert hasattr(workflow, func), f"Workflow instance don't have attribute `{func}`"
 
 
 @pytest.mark.parametrize(
@@ -77,8 +75,7 @@ def test_workflow_default_value(name, value):
     """Test workflow default attributes."""
     with Workflow(TEST_WORKFLOW_NAME) as workflow:
         assert getattr(workflow, name) == value, (
-            f"Workflow instance attribute `{name}` not with "
-            f"except default value `{getattr(workflow, name)}`"
+            f"Workflow instance attribute `{name}` not with except default value `{getattr(workflow, name)}`"
         )
 
 
@@ -105,9 +102,7 @@ def test_set_attr(name, cls, expect):
     """Test workflow set attributes which get with same type."""
     with Workflow(TEST_WORKFLOW_NAME) as workflow:
         setattr(workflow, name, expect)
-        assert (
-            getattr(workflow, name) == expect
-        ), f"Workflow set attribute `{name}` do not work expect"
+        assert getattr(workflow, name) == expect, f"Workflow set attribute `{name}` do not work expect"
 
 
 @pytest.mark.parametrize(
@@ -123,9 +118,9 @@ def test_set_attr(name, cls, expect):
 def test_workflow_timeout(value: timedelta | int, expect: int):
     """Test workflow timout attribute."""
     with Workflow(TEST_WORKFLOW_NAME, timeout=value) as workflow:
-        assert (
-            workflow.timeout == expect
-        ), f"Workflow set attribute timeout expect {expect} but get {workflow.timeout}"
+        assert workflow.timeout == expect, (
+            f"Workflow set attribute timeout expect {expect} but get {workflow.timeout}"
+        )
 
 
 @pytest.mark.parametrize(
@@ -138,9 +133,9 @@ def test_workflow_timeout(value: timedelta | int, expect: int):
 def test_set_release_state(value, expect):
     """Test workflow set release_state attributes."""
     with Workflow(TEST_WORKFLOW_NAME, release_state=value) as workflow:
-        assert (
-            getattr(workflow, "release_state") == expect
-        ), "Workflow set attribute release_state do not return expect value."
+        assert getattr(workflow, "release_state") == expect, (
+            "Workflow set attribute release_state do not return expect value."
+        )
 
 
 @pytest.mark.parametrize(
@@ -154,9 +149,9 @@ def test_set_release_state(value, expect):
 def test_set_online_schedule(value, expect):
     """Test workflow set online_schedule attributes."""
     with Workflow(TEST_WORKFLOW_NAME, **value) as workflow:
-        assert (
-            getattr(workflow, "online_schedule") == expect
-        ), f"Workflow attribute online_schedule do not in expect value with case {value}."
+        assert getattr(workflow, "online_schedule") == expect, (
+            f"Workflow attribute online_schedule do not in expect value with case {value}."
+        )
 
 
 @pytest.mark.parametrize(
@@ -191,9 +186,9 @@ def test_set_attr_return_special_object(set_attr, set_val, get_attr, get_val):
     """Test workflow set attributes which get with different type."""
     with Workflow(TEST_WORKFLOW_NAME) as workflow:
         setattr(workflow, set_attr, set_val)
-        assert get_val == getattr(
-            workflow, get_attr
-        ), f"Set attribute {set_attr} can not get back with {get_val}."
+        assert get_val == getattr(workflow, get_attr), (
+            f"Set attribute {set_attr} can not get back with {get_val}."
+        )
 
 
 @pytest.mark.parametrize(
@@ -211,9 +206,9 @@ def test__parse_datetime(val, expect):
     Only two datetime test cases here because we have more test cases in tests/utils/test_date.py file.
     """
     with Workflow(TEST_WORKFLOW_NAME) as workflow:
-        assert expect == workflow._parse_datetime(
-            val
-        ), f"Function _parse_datetime with unexpect value by {val}."
+        assert expect == workflow._parse_datetime(val), (
+            f"Function _parse_datetime with unexpect value by {val}."
+        )
 
 
 @pytest.mark.parametrize(
@@ -240,9 +235,7 @@ def test__parse_datetime_not_support_type(val: Any):
 )
 def test_warn_type_not_support_type(val: str):
     """Test workflow param warning_type not support type error."""
-    with pytest.raises(
-        PyDSParamException, match="Parameter `warning_type` with unexpect value.*?"
-    ):
+    with pytest.raises(PyDSParamException, match="Parameter `warning_type` with unexpect value.*?"):
         Workflow(TEST_WORKFLOW_NAME, warning_type=val)
 
 
@@ -256,9 +249,7 @@ def test_warn_type_not_support_type(val: str):
 )
 def test_execute_type_not_support_type(val: str):
     """Test workflow param execute_type not support type error."""
-    with pytest.raises(
-        PyDSParamException, match="Parameter `execution_type` with unexpect value.*?"
-    ):
+    with pytest.raises(PyDSParamException, match="Parameter `execution_type` with unexpect value.*?"):
         Workflow(TEST_WORKFLOW_NAME, execution_type=val)
 
 
@@ -347,9 +338,7 @@ def test__pre_submit_check_switch_with_local_params(mock_code_version):
         parent = Task(
             name="parent",
             task_type=TEST_TASK_TYPE,
-            local_params=[
-                {"prop": "var", "direct": "OUT", "type": "VARCHAR", "value": ""}
-            ],
+            local_params=[{"prop": "var", "direct": "OUT", "type": "VARCHAR", "value": ""}],
         )
         switch_child_1 = Task(name="switch_child_1", task_type=TEST_TASK_TYPE)
         switch_child_2 = Task(name="switch_child_2", task_type=TEST_TASK_TYPE)
@@ -406,21 +395,13 @@ def test_workflow_simple_context_manager():
             task: Task = workflow.get_one_task_by_name(f"task-{i}")
             if i == 0:
                 assert task._upstream_task_codes == set()
-                assert task._downstream_task_codes == {
-                    workflow.get_one_task_by_name("task-1").code
-                }
+                assert task._downstream_task_codes == {workflow.get_one_task_by_name("task-1").code}
             elif i == expect_tasks_num - 1:
-                assert task._upstream_task_codes == {
-                    workflow.get_one_task_by_name(f"task-{i - 1}").code
-                }
+                assert task._upstream_task_codes == {workflow.get_one_task_by_name(f"task-{i - 1}").code}
                 assert task._downstream_task_codes == set()
             else:
-                assert task._upstream_task_codes == {
-                    workflow.get_one_task_by_name(f"task-{i - 1}").code
-                }
-                assert task._downstream_task_codes == {
-                    workflow.get_one_task_by_name(f"task-{i + 1}").code
-                }
+                assert task._upstream_task_codes == {workflow.get_one_task_by_name(f"task-{i - 1}").code}
+                assert task._downstream_task_codes == {workflow.get_one_task_by_name(f"task-{i + 1}").code}
 
 
 def test_deprecated_workflow_simple_context_manager():
@@ -452,18 +433,12 @@ def test_deprecated_workflow_simple_context_manager():
                 task: Task = workflow.get_one_task_by_name(f"task-{i}")
                 if i == 0:
                     assert task._upstream_task_codes == set()
-                    assert task._downstream_task_codes == {
-                        workflow.get_one_task_by_name("task-1").code
-                    }
+                    assert task._downstream_task_codes == {workflow.get_one_task_by_name("task-1").code}
                 elif i == expect_tasks_num - 1:
-                    assert task._upstream_task_codes == {
-                        workflow.get_one_task_by_name(f"task-{i - 1}").code
-                    }
+                    assert task._upstream_task_codes == {workflow.get_one_task_by_name(f"task-{i - 1}").code}
                     assert task._downstream_task_codes == set()
                 else:
-                    assert task._upstream_task_codes == {
-                        workflow.get_one_task_by_name(f"task-{i - 1}").code
-                    }
+                    assert task._upstream_task_codes == {workflow.get_one_task_by_name(f"task-{i - 1}").code}
                     assert task._downstream_task_codes == {
                         workflow.get_one_task_by_name(f"task-{i + 1}").code
                     }

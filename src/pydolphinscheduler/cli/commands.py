@@ -75,8 +75,7 @@ def version(part: str) -> None:
     "getter",
     multiple=True,
     type=str,
-    help="Get specific setting from config file."
-    "Use multiple ``--get <KEY>`` options to get multiple configs",
+    help="Get specific setting from config file.Use multiple ``--get <KEY>`` options to get multiple configs",
 )
 def config(getter, setter, init) -> None:
     """Manage the configuration for pydolphinscheduler."""

@@ -98,9 +98,7 @@ class DependentItem(Base):
         *args,
         **kwargs,
     ):
-        obj_name = (
-            f"{project_name}.{workflow_name}.{dependent_task_name}.{dependent_date}"
-        )
+        obj_name = f"{project_name}.{workflow_name}.{dependent_task_name}.{dependent_date}"
         super().__init__(obj_name)
         self.project_name = project_name
         if workflow_name is not None:
@@ -119,9 +117,7 @@ class DependentItem(Base):
             )
         self.dependent_task_name = dependent_task_name
         if dependent_date is None:
-            raise PyDSParamException(
-                "Parameter dependent_date must provider by got None."
-            )
+            raise PyDSParamException("Parameter dependent_date must provider by got None.")
         else:
             self.dependent_date = dependent_date
         self._code = {}
@@ -234,8 +230,7 @@ class DependentOperator(Base):
                     )
             else:
                 raise PyDSParamException(
-                    "Dependent %s operator parameter support DependentItem and "
-                    "DependentOperator but got %s.",
+                    "Dependent %s operator parameter support DependentItem and DependentOperator but got %s.",
                     (self.relation, type(dependent)),
                 )
             result.append(dependent.get_define())
@@ -246,9 +241,7 @@ class DependentOperator(Base):
         """Overwrite Base.get_define to get task dependent specific get define."""
         attr = self.set_define_attr()
         dependent_define_attr = self._DEFINE_ATTR.union({attr})
-        return super().get_define_custom(
-            camel_attr=True, custom_attr=dependent_define_attr
-        )
+        return super().get_define_custom(camel_attr=True, custom_attr=dependent_define_attr)
 
 
 class And(DependentOperator):

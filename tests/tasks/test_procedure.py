@@ -24,9 +24,7 @@ import pytest
 from pydolphinscheduler.models.datasource import TaskUsage
 from pydolphinscheduler.tasks.procedure import Procedure
 
-TEST_PROCEDURE_SQL = (
-    'create procedure HelloWorld() selece "hello world"; call HelloWorld();'
-)
+TEST_PROCEDURE_SQL = 'create procedure HelloWorld() selece "hello world"; call HelloWorld();'
 TEST_PROCEDURE_DATASOURCE_NAME = "test_datasource"
 
 

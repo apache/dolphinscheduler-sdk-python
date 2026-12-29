@@ -29,27 +29,20 @@ but we also have a [PyPi](#release-to-pypi) repository for Python package distri
   commit is 3a8a4e31
 * Revert commit Apache dolphinscheduler not release yet, see [this link](https://github.com/apache/dolphinscheduler-sdk-python/pulls?q=is%3Apr+is%3Aclosed+label%3Adep-main-repo)
   add check whether apache/dolphinscheduler commit is released, for some commit not release should revert the change
-* Run all test locally, `tox -e local-ci && tox -e local-integrate-test`, after you start dolphinscheduler to
-  pass `local-integrate-test`
+* Run all test locally, `uv run ruff format --check . && uv run ruff check . && uv run pytest --cov=pydolphinscheduler tests/ && uv run make -C docs html && skip_launch_docker=true uv run pytest tests/integration/`, after you start dolphinscheduler to
+  pass integration tests
 
 ## Build and Sign Package
 
-We use [build](https://pypi.org/project/build/) to build package, and [twine](https://pypi.org/project/twine/) to
-upload package to PyPi. You could first install and upgrade them by:
+We use [uv](https://docs.astral.sh/uv/) to build and publish packages to PyPI.
 
 ```shell
-# Install or upgrade dependencies
-python3 -m pip install --upgrade pip build twine
-
 # Configuration during the releasing
 VERSION=<VERSION>  # The version of the package you want to release, e.g. 1.2.3
 REMOTE=<REMOTE>  # The git remote name, we usually use `origin` or `remote`
 
 # Change version
-# For macOS
-sed -i '' "s/__version__ = \".*\"/__version__ = \"${VERSION}\"/" src/pydolphinscheduler/__init__.py
-# For Linux
-sed -i "s/__version__ = \".*\"/__version__ = \"${VERSION}\"/" src/pydolphinscheduler/__init__.py
+uv version "${VERSION}"
 git commit -am "Release v${VERSION}"
 
 # Add Tag
@@ -57,7 +50,13 @@ git tag -a "${VERSION}" -m "Release v${VERSION}"
 git push "${REMOTE}" tags/"${VERSION}"
 
 # Build and sign according to the Apache requirements
-python setup.py clean && python setup.py asdist
+rm -rf dist && uv build --sdist
+cd dist
+TARGET_NAME="dolphinscheduler-python-src-${VERSION}.tar.gz"
+mv "apache_dolphinscheduler-${VERSION}.tar.gz" "${TARGET_NAME}"
+gpg --batch --yes --armor --detach-sig "${TARGET_NAME}"
+shasum -a 512 "${TARGET_NAME}" > "${TARGET_NAME}.sha512"
+cd ..
 ```
 
 ## Create Draft Release
@@ -210,8 +209,8 @@ Vote result should follow these:
 TestPyPi is a test environment of PyPi, you could release to it to test whether the package is work or not.
 
 1. (Optional) Create an account in [TestPyPi](https://test.pypi.org/account/register/), only need for first release.
-2. Clean `dist` directory and build `python3 setup.py clean && python3 -m build`.
-3. Upload to TestPyPi `python3 -m twine upload --repository testpypi dist/*`.
+2. Clean `dist` directory and build `rm -rf dist && uv build`.
+3. Upload to TestPyPi `uv publish --publish-url https://test.pypi.org/legacy/ dist/*`.
 4. Check the package in [TestPyPi](https://test.pypi.org/project/apache-dolphinscheduler/) and install it
    by `python3 -m pip install --index-url https://test.pypi.org/simple/ --no-deps apache-dolphinscheduler` to
    test whether it is work or not.
@@ -222,7 +221,7 @@ PyPi is the official repository of Python packages, it is highly recommended [re
 first to test whether the package is correct.
 
 1. (Optional) Create an account in [PyPI](https://pypi.org/account/register/), only need for first release.
-2. Clean `dist` directory and build `python3 setup.py clean && python3 -m build`.
-3. Upload to TestPyPi `python3 -m twine upload dist/*`.
+2. Clean `dist` directory and build `rm -rf dist && uv build`.
+3. Upload to PyPI `uv publish dist/*`.
 4. Check the package in [PyPi](https://pypi.org/project/apache-dolphinscheduler/) and install it
    by `python3 -m pip install apache-dolphinscheduler` to install it.

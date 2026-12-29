@@ -45,9 +45,7 @@ class SubWorkflow(BatchTask):
     def get_workflow_info(self, workflow_name: str) -> dict:
         """Get workflow info from REST API, contains workflow id, name, code."""
         if not self.workflow:
-            raise PyDSWorkflowNotAssignException(
-                "Workflow must be provider for task SubWorkflow."
-            )
+            raise PyDSWorkflowNotAssignException("Workflow must be provider for task SubWorkflow.")
         return self.workflow.client.workflows.get_workflow_info(
             self.workflow.project.name,
             workflow_name,

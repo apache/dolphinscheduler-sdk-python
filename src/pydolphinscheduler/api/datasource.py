@@ -33,9 +33,7 @@ class DatasourceAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
-    def get_by_name(
-        self, name: str, datasource_type: str | None = None
-    ) -> dict[str, Any]:
+    def get_by_name(self, name: str, datasource_type: str | None = None) -> dict[str, Any]:
         """Get a single datasource by name and optional type."""
         page = self.client.request(
             "GET",
@@ -47,10 +45,7 @@ class DatasourceAPI:
             item
             for item in items
             if item.get("name") == name
-            and (
-                datasource_type is None
-                or str(item.get("type", "")).upper() == datasource_type.upper()
-            )
+            and (datasource_type is None or str(item.get("type", "")).upper() == datasource_type.upper())
         ]
         if not matches:
             raise PyDSNotFoundException(

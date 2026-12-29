@@ -61,24 +61,16 @@ def conv_from_str(src: str) -> datetime:
         elif Delimiter.DASH in src:
             return datetime.strptime(src, Time.FMT_DASH_DATE)
         else:
-            raise NotImplementedError(
-                "%s could not be convert to datetime for now.", src
-            )
+            raise NotImplementedError("%s could not be convert to datetime for now.", src)
     elif len_ in LEN_SUPPORT_DATETIME:
         if Delimiter.BAR in src and Delimiter.COLON in src:
             return datetime.strptime(src, FMT_STD)
         elif Delimiter.DASH in src and Delimiter.COLON in src:
             return datetime.strptime(src, FMT_DASH)
-        elif (
-            Delimiter.DASH not in src
-            and Delimiter.BAR not in src
-            and Delimiter.COLON not in src
-        ):
+        elif Delimiter.DASH not in src and Delimiter.BAR not in src and Delimiter.COLON not in src:
             return datetime.strptime(src, FMT_SHORT)
         else:
-            raise NotImplementedError(
-                "%s could not be convert to datetime for now.", src
-            )
+            raise NotImplementedError("%s could not be convert to datetime for now.", src)
     else:
         raise NotImplementedError("%s could not be convert to datetime for now.", src)
 

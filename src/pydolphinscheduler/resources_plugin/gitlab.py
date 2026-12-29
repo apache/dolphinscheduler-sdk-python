@@ -64,9 +64,7 @@ class GitLab(ResourcePlugin, Git):
             host=f"{result.scheme}://{result.hostname}",
             repo_name=elements[2],
             branch=elements[5],
-            file_path=Symbol.SLASH.join(
-                str(elements[i]) for i in range(6, len(elements))
-            ),
+            file_path=Symbol.SLASH.join(str(elements[i]) for i in range(6, len(elements))),
             user=elements[1],
         )
 
@@ -102,13 +100,9 @@ class GitLab(ResourcePlugin, Git):
         path = urljoin(self.prefix, suf)
         self.get_git_file_info(path)
         gl = self.authentication()
-        project = gl.projects.get(
-            f"{self._git_file_info.user}/{self._git_file_info.repo_name}"
-        )
+        project = gl.projects.get(f"{self._git_file_info.user}/{self._git_file_info.repo_name}")
         return (
-            project.files.get(
-                file_path=self._git_file_info.file_path, ref=self._git_file_info.branch
-            )
+            project.files.get(file_path=self._git_file_info.file_path, ref=self._git_file_info.branch)
             .decode()
             .decode()
         )

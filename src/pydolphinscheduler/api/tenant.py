@@ -31,9 +31,7 @@ class TenantAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
-    def create(
-        self, tenant_code: str, description: str | None = None
-    ) -> dict[str, Any]:
+    def create(self, tenant_code: str, description: str | None = None) -> dict[str, Any]:
         """Create a tenant."""
         return self.client.request(
             "POST",

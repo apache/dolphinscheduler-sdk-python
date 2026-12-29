@@ -47,7 +47,7 @@ class Kubernetes(BatchTask):
         min_cpu_cores: float,
         min_memory_space: float,
         *args,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(name, TaskType.KUBERNETES, *args, **kwargs)
         self.image = image

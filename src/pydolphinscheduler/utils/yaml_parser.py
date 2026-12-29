@@ -76,9 +76,7 @@ class YamlParser:
         self._yaml = YAML()
         self._src_parser = self._yaml.load(content)
 
-    def parse_nested_dict(
-        self, result: dict, commented_map: CommentedMap, key: str
-    ) -> None:
+    def parse_nested_dict(self, result: dict, commented_map: CommentedMap, key: str) -> None:
         """Parse :class:`ruamel.yaml.comments.CommentedMap` to nested dict using :param:`delimiter`."""
         if not isinstance(commented_map, CommentedMap):
             return

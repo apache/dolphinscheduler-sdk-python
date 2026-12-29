@@ -150,10 +150,7 @@ class Workflow(Base):
     ):
         super().__init__(name, description)
         self.schedule = schedule.strip() if schedule else schedule
-        if (
-            self.schedule
-            and self.schedule.count(Symbol.BLANK) != self._EXPECT_SCHEDULE_CHAR_NUM - 1
-        ):
+        if self.schedule and self.schedule.count(Symbol.BLANK) != self._EXPECT_SCHEDULE_CHAR_NUM - 1:
             raise PyDSParamException(
                 "Invlaid parameter schedule, expect crontab char is %d but get %s",
                 self._EXPECT_SCHEDULE_CHAR_NUM,
@@ -173,9 +170,7 @@ class Workflow(Base):
         self.worker_group = worker_group
         self.warning_type = warning_type
         if warning_type.strip().upper() not in ("FAILURE", "SUCCESS", "ALL", "NONE"):
-            raise PyDSParamException(
-                "Parameter `warning_type` with unexpect value `%s`", warning_type
-            )
+            raise PyDSParamException("Parameter `warning_type` with unexpect value `%s`", warning_type)
         else:
             self.warning_type = warning_type.strip().upper()
         self.warning_group_id = warning_group_id
@@ -185,9 +180,7 @@ class Workflow(Base):
             "SERIAL_DISCARD",
             "SERIAL_PRIORITY",
         ):
-            raise PyDSParamException(
-                "Parameter `execution_type` with unexpect value `%s`", execution_type
-            )
+            raise PyDSParamException("Parameter `execution_type` with unexpect value `%s`", execution_type)
         else:
             self._execution_type = execution_type
         self._timeout: timedelta | int = timeout
@@ -337,12 +330,8 @@ class Workflow(Base):
         if not self.schedule:
             return None
         else:
-            start_time = conv_to_schedule(
-                self.start_time if self.start_time else datetime.now()
-            )
-            end_time = conv_to_schedule(
-                self.end_time if self.end_time else MAX_DATETIME
-            )
+            start_time = conv_to_schedule(self.start_time if self.start_time else datetime.now())
+            end_time = conv_to_schedule(self.end_time if self.end_time else MAX_DATETIME)
             return {
                 "startTime": start_time,
                 "endTime": end_time,
