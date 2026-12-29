@@ -40,18 +40,10 @@ def test_project_api():
             _ok({"totalList": [{"code": 10, "name": "proj-a"}]}),
         ]
     )
-    respx.post(f"{BASE_URL}/projects").mock(
-        return_value=_ok({"code": 10, "name": "proj-a"})
-    )
-    respx.put(f"{BASE_URL}/projects/10/resource-authorizations/WORKER_GROUP").mock(
-        return_value=_ok()
-    )
-    respx.put(f"{BASE_URL}/projects/10/resource-authorizations/TENANT").mock(
-        return_value=_ok()
-    )
-    respx.get(f"{BASE_URL}/projects/list").mock(
-        return_value=_ok([{"code": 10, "name": "proj-a"}])
-    )
+    respx.post(f"{BASE_URL}/projects").mock(return_value=_ok({"code": 10, "name": "proj-a"}))
+    respx.put(f"{BASE_URL}/projects/10/resource-authorizations/WORKER_GROUP").mock(return_value=_ok())
+    respx.put(f"{BASE_URL}/projects/10/resource-authorizations/TENANT").mock(return_value=_ok())
+    respx.get(f"{BASE_URL}/projects/list").mock(return_value=_ok([{"code": 10, "name": "proj-a"}]))
     respx.put(f"{BASE_URL}/projects/10").mock(return_value=_ok(True))
     respx.delete(f"{BASE_URL}/projects/10").mock(return_value=_ok(True))
 
@@ -122,27 +114,17 @@ def test_resource_api():
 @respx.mock
 def test_tenant_and_user_api():
     """Test TenantAPI and UserAPI."""
-    respx.post(f"{BASE_URL}/tenants").mock(
-        return_value=_ok({"id": 2, "tenantCode": "t1"})
-    )
-    respx.get(f"{BASE_URL}/tenants/list").mock(
-        return_value=_ok([{"id": 2, "tenantCode": "t1"}])
-    )
+    respx.post(f"{BASE_URL}/tenants").mock(return_value=_ok({"id": 2, "tenantCode": "t1"}))
+    respx.get(f"{BASE_URL}/tenants/list").mock(return_value=_ok([{"id": 2, "tenantCode": "t1"}]))
     respx.put(f"{BASE_URL}/tenants/2").mock(return_value=_ok(True))
     respx.delete(f"{BASE_URL}/tenants/2").mock(return_value=_ok(True))
 
-    respx.get(f"{BASE_URL}/users/get-user-info").mock(
-        return_value=_ok({"id": 1, "userName": "admin"})
-    )
-    respx.post(f"{BASE_URL}/users/create").mock(
-        return_value=_ok({"id": 5, "userName": "u1"})
-    )
+    respx.get(f"{BASE_URL}/users/get-user-info").mock(return_value=_ok({"id": 1, "userName": "admin"}))
+    respx.post(f"{BASE_URL}/users/create").mock(return_value=_ok({"id": 5, "userName": "u1"}))
     respx.get(f"{BASE_URL}/users/list-paging").mock(
         return_value=_ok({"totalList": [{"id": 5, "userName": "u1"}]})
     )
-    respx.post(f"{BASE_URL}/users/update").mock(
-        return_value=_ok({"id": 5, "userName": "u1"})
-    )
+    respx.post(f"{BASE_URL}/users/update").mock(return_value=_ok({"id": 5, "userName": "u1"}))
     respx.post(f"{BASE_URL}/users/delete").mock(return_value=_ok())
 
     with DolphinClient(url=BASE_URL, token="tok") as client:
@@ -163,12 +145,8 @@ def test_tenant_and_user_api():
 @respx.mock
 def test_workflow_api_create_update_schedule_and_exec():
     """Test WorkflowAPI full lifecycle."""
-    respx.get(f"{BASE_URL}/projects").mock(
-        return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]})
-    )
-    respx.get(f"{BASE_URL}/projects/10/task-definition/gen-task-codes").mock(
-        return_value=_ok([1001])
-    )
+    respx.get(f"{BASE_URL}/projects").mock(return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]}))
+    respx.get(f"{BASE_URL}/projects/10/task-definition/gen-task-codes").mock(return_value=_ok([1001]))
     # 1) get_code_and_version (workflow not exist), 2) create, 3) update, 4) exec, 5) info, 6) dep
     respx.get(f"{BASE_URL}/projects/10/workflow-definition/query-by-name").mock(
         side_effect=[
@@ -220,15 +198,9 @@ def test_workflow_api_create_update_schedule_and_exec():
             ),
         ]
     )
-    respx.post(f"{BASE_URL}/projects/10/workflow-definition").mock(
-        return_value=_ok({"code": 2001})
-    )
-    respx.put(f"{BASE_URL}/projects/10/workflow-definition/2001").mock(
-        return_value=_ok({"code": 2001})
-    )
-    respx.post(f"{BASE_URL}/projects/10/workflow-definition/2001/release").mock(
-        return_value=_ok(True)
-    )
+    respx.post(f"{BASE_URL}/projects/10/workflow-definition").mock(return_value=_ok({"code": 2001}))
+    respx.put(f"{BASE_URL}/projects/10/workflow-definition/2001").mock(return_value=_ok({"code": 2001}))
+    respx.post(f"{BASE_URL}/projects/10/workflow-definition/2001/release").mock(return_value=_ok(True))
     respx.get(f"{BASE_URL}/projects/10/schedules").mock(
         side_effect=[
             _ok({"totalList": []}),
@@ -237,12 +209,8 @@ def test_workflow_api_create_update_schedule_and_exec():
     )
     respx.post(f"{BASE_URL}/projects/10/schedules").mock(return_value=_ok({"id": 55}))
     respx.put(f"{BASE_URL}/projects/10/schedules/55").mock(return_value=_ok({"id": 55}))
-    respx.post(f"{BASE_URL}/projects/10/schedules/55/online").mock(
-        return_value=_ok(True)
-    )
-    respx.post(f"{BASE_URL}/projects/10/executors/start-workflow-instance").mock(
-        return_value=_ok([777])
-    )
+    respx.post(f"{BASE_URL}/projects/10/schedules/55/online").mock(return_value=_ok(True))
+    respx.post(f"{BASE_URL}/projects/10/executors/start-workflow-instance").mock(return_value=_ok([777]))
 
     with DolphinClient(url=BASE_URL, token="tok") as client:
         assert client.workflows.get_code_and_version("proj", "wf", "t1") == {

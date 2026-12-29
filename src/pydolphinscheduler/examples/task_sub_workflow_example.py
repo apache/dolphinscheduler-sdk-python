@@ -28,9 +28,10 @@ from pydolphinscheduler.tasks.shell import Shell
 
 # [start workflow_declare]
 # [start sub_workflow_declare]
-with Workflow(name="sub_workflow_downstream") as wf_downstream, Workflow(
-    name="task_sub_workflow_example"
-) as wf_upstream:
+with (
+    Workflow(name="sub_workflow_downstream") as wf_downstream,
+    Workflow(name="task_sub_workflow_example") as wf_upstream,
+):
     sub_workflow_ds_task = Shell(
         name="task_sub_workflow",
         command="echo 'call sub workflow success!'",

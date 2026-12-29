@@ -208,9 +208,7 @@ class YamlWorkflow(YamlParser):
         if isinstance(params, str):
             for parse_rule in self._parse_rules:
                 params_ = params
-                params = parse_rule(
-                    params, base_folder=self._base_folder, key_path=key_path
-                )
+                params = parse_rule(params, base_folder=self._base_folder, key_path=key_path)
                 if params_ != params:
                     logger.info(f"parse {params_} -> {params}")
 
@@ -241,12 +239,8 @@ class YamlWorkflow(YamlParser):
         """Allow YAML files to reference workflow derived from other YAML files."""
         workflow_paths = re.findall(r"\$WORKFLOW\{\"(.*?)\"\}", content)
         for workflow_path in workflow_paths:
-            logger.info(
-                f"find special token {workflow_path}, load workflow form {workflow_path}"
-            )
-            possible_path = ParseTool.get_possible_path(
-                workflow_path, self._base_folder
-            )
+            logger.info(f"find special token {workflow_path}, load workflow form {workflow_path}")
+            possible_path = ParseTool.get_possible_path(workflow_path, self._base_folder)
             workflow_name = YamlWorkflow.parse(possible_path)
             content = content.replace(f'$WORKFLOW{{"{workflow_path}"}}', workflow_name)
 
@@ -324,13 +318,9 @@ class YamlWorkflow(YamlParser):
             # if condition_string is not None, for example:
             # {"task": "switch_child_2", "condition": "${var} > 1"} set it to Branch
             else:
-                conditions.append(
-                    Branch(condition_string, task=name2task.get(task_name))
-                )
+                conditions.append(Branch(condition_string, task=name2task.get(task_name)))
 
-        switch = Switch(
-            name=task_params["name"], condition=SwitchCondition(*conditions)
-        )
+        switch = Switch(name=task_params["name"], condition=SwitchCondition(*conditions))
         return switch
 
     def parse_condition(self, task_params, name2task):

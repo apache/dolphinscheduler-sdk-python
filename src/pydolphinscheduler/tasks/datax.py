@@ -175,9 +175,7 @@ class DataX(WorkerResourceMixin, BatchTask):
     @property
     def source_params(self) -> dict:
         """Get source params for datax task."""
-        datasource_task_u = Datasource.get_task_usage_4j(
-            self.datasource_name, self.datasource_type
-        )
+        datasource_task_u = Datasource.get_task_usage_4j(self.datasource_name, self.datasource_type)
         return {
             "dsType": datasource_task_u.type,
             "dataSource": datasource_task_u.id,
@@ -186,9 +184,7 @@ class DataX(WorkerResourceMixin, BatchTask):
     @property
     def target_params(self) -> dict:
         """Get target params for datax task."""
-        datasource_task_u = Datasource.get_task_usage_4j(
-            self.datatarget_name, self.datatarget_type
-        )
+        datasource_task_u = Datasource.get_task_usage_4j(self.datatarget_name, self.datatarget_type)
         return {
             "dtType": datasource_task_u.type,
             "dataTarget": datasource_task_u.id,

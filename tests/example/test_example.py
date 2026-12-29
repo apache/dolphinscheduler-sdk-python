@@ -93,26 +93,21 @@ def test_example_basic():
     """
     for ex in get_all_examples():
         # All files in example is python script
-        assert (
-            ex.suffix == ".py"
-        ), f"We expect all examples is python script, but get {ex.name}."
+        assert ex.suffix == ".py", f"We expect all examples is python script, but get {ex.name}."
 
         # All except tutorial and __init__ is end with keyword "_example"
         if (
-            ex.stem
-            not in ("tutorial", "tutorial_decorator", "tutorial_resource_plugin")
+            ex.stem not in ("tutorial", "tutorial_decorator", "tutorial_resource_plugin")
             and ex.stem != "__init__"
         ):
-            assert ex.stem.endswith(
-                "_example"
-            ), f"We expect all examples script end with keyword '_example', but get {ex.stem}."
+            assert ex.stem.endswith("_example"), (
+                f"We expect all examples script end with keyword '_example', but get {ex.stem}."
+            )
 
         # All files have __doc__
         tree = ast.parse(ex.read_text())
         example_doc = ast.get_docstring(tree, clean=False)
-        assert (
-            example_doc is not None
-        ), f"We expect all examples have __doc__, but {ex.name} do not."
+        assert example_doc is not None, f"We expect all examples have __doc__, but {ex.name} do not."
 
 
 @patch("pydolphinscheduler.core.workflow.Workflow.start")

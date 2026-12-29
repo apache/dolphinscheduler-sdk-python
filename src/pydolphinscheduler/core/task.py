@@ -278,11 +278,7 @@ class Task(Base):
         resources = set()
         for res in self._resource_list:
             if isinstance(res, str):
-                resources.add(
-                    Resource(
-                        name=res, user_name=self.user_name
-                    ).get_fullname_from_database()
-                )
+                resources.add(Resource(name=res, user_name=self.user_name).get_fullname_from_database())
             elif isinstance(res, dict) and ResourceKey.NAME in res:
                 warnings.warn(
                     """`resource_list` should be defined using List[str] with resource paths,
@@ -360,8 +356,7 @@ class Task(Base):
                 setattr(self, self.ext_attr.lstrip(Symbol.UNDERLINE), content)
             else:
                 if self.resource_plugin is not None or (
-                    self.workflow is not None
-                    and self.workflow.resource_plugin is not None
+                    self.workflow is not None and self.workflow.resource_plugin is not None
                 ):
                     index = _ext_attr.rfind(Symbol.POINT)
                     if index != -1:
@@ -441,9 +436,7 @@ class Task(Base):
         equal to 0, otherwise it will return the existing code and version.
         """
         client = self.workflow.client if self.workflow else get_default_client()
-        result = client.workflows.get_code_and_version(
-            self.workflow._project, self.workflow.name, self.name
-        )
+        result = client.workflows.get_code_and_version(self.workflow._project, self.workflow.name, self.name)
         return result.get("code"), result.get("version")
 
     @property
@@ -457,15 +450,9 @@ class Task(Base):
     @property
     def local_params(self):
         """Convert local params."""
-        local_params = (
-            copy.deepcopy(self._local_params) if hasattr(self, "_local_params") else []
-        )
-        local_params.extend(
-            ParameterHelper.convert_params(self._input_params, Direction.IN)
-        )
-        local_params.extend(
-            ParameterHelper.convert_params(self._output_params, Direction.OUT)
-        )
+        local_params = copy.deepcopy(self._local_params) if hasattr(self, "_local_params") else []
+        local_params.extend(ParameterHelper.convert_params(self._input_params, Direction.IN))
+        local_params.extend(ParameterHelper.convert_params(self._output_params, Direction.OUT))
         return local_params
 
     def add_in(

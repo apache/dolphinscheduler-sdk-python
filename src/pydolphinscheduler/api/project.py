@@ -33,9 +33,7 @@ class ProjectAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
-    def grant_resource(
-        self, project_code: int, resource_type: str, resource_key: str
-    ) -> Any:
+    def grant_resource(self, project_code: int, resource_type: str, resource_key: str) -> Any:
         """Grant a resource (e.g. WORKER_GROUP, TENANT) to a project (DS 3.4+/dev)."""
         return self.client.request(
             "PUT",
@@ -76,9 +74,7 @@ class ProjectAPI:
                 return item
         return None
 
-    def get_or_create(
-        self, name: str, description: str | None = None
-    ) -> dict[str, Any]:
+    def get_or_create(self, name: str, description: str | None = None) -> dict[str, Any]:
         """Get an existing project by name or create it if missing."""
         project = self.get_by_name(name)
         if project is not None:

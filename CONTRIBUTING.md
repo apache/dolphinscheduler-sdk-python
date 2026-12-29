@@ -33,7 +33,7 @@ git clone git@github.com:apache/dolphinscheduler-sdk-python.git
 Now, we should install all dependence to make sure we could run test or check code style locally
 
 ```shell
-python -m pip install -e '.[dev]'
+uv sync
 ```
 
 Next, we have to open pydolphinscheduler project in you editor. We recommend you use [pycharm][pycharm]
@@ -64,17 +64,17 @@ Linting and tests is very important for open source project, so we pay more atte
 integration service run by GitHub Action to test whether the patch is good or not, which you could jump to
 section [With GitHub Action](#with-github-action) see more detail.
 
-And to make more convenience to local tests, we also have the way to run your [test automated with tox](#automated-testing-with-tox)
+And to make more convenience to local tests, we also have the way to run your [test automated with uv](#automated-testing-with-uv)
 locally(*run all tests except integrate test with need docker environment*). It is helpful when your try to find out the
 detail when continuous integration in GitHub Action failed, or you have a great patch and want to test local first.
 
-Besides [automated testing with tox](#automated-testing-with-tox) locally, we also have a [manual way](#manually)
+Besides [automated testing with uv](#automated-testing-with-uv) locally, we also have a [manual way](#manually)
 run tests. And it is scattered commands to reproduce each step of the integration test we told about.
 
 * Remote
   * [With GitHub Action](#with-github-action)
 * Local
-  * [Automated Testing With tox](#automated-testing-with-tox)(including all but integrate test)
+  * [Automated Testing With uv](#automated-testing-with-uv)(including all but integrate test)
   * [Manually](#manually)(with integrate test)
 
 ### With GitHub Action
@@ -83,34 +83,31 @@ GitHub Action test in various environment for pydolphinscheduler, including diff
 `3.10|3.11|3.12|3.13|3.14` and operating system `linux|macOS|windows`. It will trigger and run automatically when you
 submit pull requests to repository `apache/dolphinscheduler-sdk-python`.
 
-### Automated Testing With tox
+### Automated Testing With uv
 
-[tox](https://tox.wiki) is a package aims to automate and standardize testing in Python, both our continuous
-integration and local test use it to run actual task. To use it, you should install it first
-
-```shell
-python -m pip install --upgrade tox
-```
-
-After installation, you could run a single command to run all the tests, it is almost like test in GitHub Action
-but not so much different environment.
+[uv](https://docs.astral.sh/uv/) is used to manage the Python virtual environment, dependencies (configured in `pyproject.toml` and `uv.lock`), and development tasks. Install `uv` and sync all development dependencies:
 
 ```shell
-tox -e local-ci
+uv sync
 ```
 
-It will take a while when you run it the first time, because it has to install dependencies and make some prepare,
-and the next time you run it will be faster.
+Then you can run lint checks, unit tests, and documentation builds locally:
 
-The command `tox -e local-ci` will run all tests including code-style test, unit test, docs build test, which excepting
-integrate test, because it needs to run dolphinscheduler before the test, for more detail, please read [Integrate Test](#integrate-test).
+```shell
+uv run ruff format --check .
+uv run ruff check .
+uv run pytest --cov=pydolphinscheduler --cov-report term --cov-report xml:coverage.xml tests/
+uv run make -C docs clean && uv run make -C docs html
+```
 
-If you failed section `lint` when you run command `tox -e local-ci`, you could try to run command `tox -e auto-lint`
-which we provider fix as many lints as possible. When I finish, you could run command `tox -e local-ci` to see
-whether the linter pass or not, you have to fix it by yourself if linter still fail.
+If you failed section `lint`, you could try to run auto-fix commands:
 
-> NOTE: You can add `-r` or `--recreate` to recreate the virtual environment of tox, it is useful when you change
-> our dependencies in `setup.py` or `tox.ini`, or some odd things happen.
+```shell
+uv run ruff format .
+uv run ruff check --fix .
+```
+
+> NOTE: You can run `uv sync --reinstall` if you change dependencies in `pyproject.toml` or encounter environment issues.
 
 ### Manually
 
@@ -121,18 +118,17 @@ whether the linter pass or not, you have to fix it by yourself if linter still f
 
 ## Code Style
 
-We use [isort][isort] to automatically keep Python imports alphabetically, and use [Black][black] for code
-formatter and [Flake8][flake8] for pep8 checker. If you use [pycharm][pycharm]or [IntelliJ IDEA][idea],
-maybe you could follow [Black-integration][black-editor] to configure them in your environment.
+We use [Ruff][ruff] for linting, import sorting, and code formatting (configured in `pyproject.toml`).
 
 Our Python API CI would automatically run code style checker and unittest when you submit pull request in
 GitHub, you could also run static check locally.
 
-### Code Style Using tox
+### Code Style Using uv
 
-The command `tox -e auto-lint` will run code style checker and formatter, and fix as many lints as possible(some
-flake8 linter can not auto fix). When it finishes, you could run command `tox -e local-ci` to see whether have
-some flake8 linter still fail, you have to fix it by yourself.
+```shell
+uv run ruff format .
+uv run ruff check --fix .
+```
 
 ### Code Style Using pre-commit
 
@@ -149,46 +145,38 @@ you create pull requests in GitHub.
 
 ### Code Style Manually
 
-If you do not want to use `tox` and `pre-commit`, you can run these lints command manually. First we should install
+If you do not want to use `pre-commit`, you can run these lint commands manually. First install
 dependencies for lints
 
 ```shell
-python -m pip install '.[style]'
+uv sync --group style
 ```
 
 ```shell
-# We recommend you run isort and Black before Flake8, because Black could auto fix some code style issue
-# but Flake8 just hint when code style not match pep8
+# Run Ruff format
+uv run ruff format .
 
-# Run Isort
-python -m isort .
-
-# Run Black
-python -m black .
-
-# Run Flake8
-python -m flake8
+# Run Ruff lint
+uv run ruff check .
 ```
 
 ## Build Document
 
 We use [sphinx][sphinx] to build docs. Dolphinscheduler Python API CI would automatically build docs when you submit pull request in
-GitHub. You may locally ensure docs could be built successfully in case the failure blocks CI, you can build by tox or manual.
+GitHub. You may locally ensure docs could be built successfully in case the failure blocks CI, you can build with uv or manually.
 
-### Build Document Automatically with tox
-
-We integrated document build process into tox, and you can build the latest documentation via a single command.
+### Build Document Automatically with uv
 
 ```shell
-tox -e doc-build
+uv run make -C docs clean && uv run make -C docs html
 ```
 
 ### Build Document Manually
 
-You can also build docs manually instead of using tox, in this case you should install dependencies first
+You can also build docs manually instead of using uv, in this case you should install dependencies first
 
 ```shell
-python -m pip install '.[doc]'
+uv sync --group doc
 ```
 
 Then go to document directory and execute the build command
@@ -203,13 +191,12 @@ make clean && make html
 pydolphinscheduler using [pytest][pytest] to test our codebase. GitHub Action will run our test when you create
 pull request or commit to dev branch, with python version `3.10|3.11|3.12|3.13|3.14` and operating system `linux|macOS|windows`.
 
-### Unit Test Using tox
+### Unit Test Using uv
 
-We integrated unit test into tox, you can run all unit tests and check the code coverage via single command
+You can run all unit tests and check the code coverage via a single command:
 
 ```shell
-# Run unit test base on current python version
-tox -e code-test
+uv run pytest --cov=pydolphinscheduler --cov-report term --cov-report xml:coverage.xml tests/
 ```
 
 Besides run tests, it will also check the unit test [coverage][coverage] threshold, for now when test cover less than 90%
@@ -220,13 +207,7 @@ will fail the coverage, as well as our GitHub Action.
 pydolphinscheduler using [pytest][pytest] to run all tests in directory `tests`. You could run tests by the commands
 
 ```shell
-python -m pytest --cov=pydolphinscheduler --cov-config=.coveragerc tests/
-```
-
-The command above will check test coverage automatically, and you could also test the coverage by command.
-
-```shell
-python -m coverage run && python -m  coverage report
+uv run pytest --cov=pydolphinscheduler --cov-report term tests/
 ```
 
 It would not only run unit test but also show each file coverage which cover rate less than 100%, and `TOTAL`
@@ -235,7 +216,7 @@ this command output.
 
 ## Integrate Test
 
-Integrate Test can not run when you execute command `tox -e local-ci` because it needs external environment
+Integrate Test is skipped in unit test runs because it needs external environment
 including [Docker](https://docs.docker.com/get-docker/) and specific image build by [maven](https://maven.apache.org/install.html).
 Here we would show you the step to run integrate test in directory `tests/integration`. There are two ways to run integrate tests.
 
@@ -254,9 +235,9 @@ git clone git@github.com:apache/dolphinscheduler.git
     -Pdocker,release -Ddocker.tag=ci \
     -pl dolphinscheduler-standalone-server -am
 
-# Go to dolphinscheduler-sdk/python root directory and run integrate tests via tox
-cd dolphinscheduler-sdk/python
-tox -e integrate-test
+# Go to dolphinscheduler-sdk-python root directory and run integrate tests via uv
+cd dolphinscheduler-sdk-python
+uv run pytest tests/integration/
 ```
 
 ### Start Standalone Server in IntelliJ IDEA
@@ -269,8 +250,8 @@ git clone git@github.com:apache/dolphinscheduler.git
 # Run apache/dolphinscheduler's Standalone Server in IntelliJ IDEA according to
 # https://dolphinscheduler.apache.org/en-us/docs/dev/user_doc/contribute/development-environment-setup.html
 
-# Go to dolphinscheduler-sdk/python root directory and run integrate tests via tox
-tox -e local-integrate-test
+# Go to dolphinscheduler-sdk-python root directory and run integrate tests via uv
+skip_launch_docker=true uv run pytest tests/integration/
 ```
 
 > NOTE: You can also run integrate test via command `python -m pytest tests/integration/` or run them in Pycharm,
@@ -293,9 +274,6 @@ users who may use it in other way.
 [idea]: https://www.jetbrains.com/idea/
 [all-task]: https://dolphinscheduler.apache.org/en-us/docs/dev/user_doc/guide/task/shell.html
 [pytest]: https://docs.pytest.org/en/latest/
-[black]: https://black.readthedocs.io/en/stable/index.html
-[flake8]: https://flake8.pycqa.org/en/latest/index.html
-[black-editor]: https://black.readthedocs.io/en/stable/integrations/editors.html#pycharm-intellij-idea
+[ruff]: https://docs.astral.sh/ruff/
 [coverage]: https://coverage.readthedocs.io/en/latest/
-[isort]: https://pycqa.github.io/isort/index.html
 [sphinx]: https://www.sphinx-doc.org/en/master

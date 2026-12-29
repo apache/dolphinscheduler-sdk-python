@@ -47,9 +47,7 @@ class Base:
             getattr(self, a, None) == getattr(other, a, None) for a in self._KEY_ATTR
         )
 
-    def get_define_custom(
-        self, camel_attr: bool = True, custom_attr: set = None
-    ) -> dict:
+    def get_define_custom(self, camel_attr: bool = True, custom_attr: set = None) -> dict:
         """Get object definition attribute by given attr set."""
         content = {}
         for attr in custom_attr:
@@ -67,8 +65,6 @@ class Base:
         object tries to communicate with Java gateway server.
         """
         content = self.get_define_custom(camel_attr, self._DEFINE_ATTR)
-        update_default = {
-            k: self._DEFAULT_ATTR.get(k) for k in self._DEFAULT_ATTR if k not in content
-        }
+        update_default = {k: self._DEFAULT_ATTR.get(k) for k in self._DEFAULT_ATTR if k not in content}
         content.update(update_default)
         return content

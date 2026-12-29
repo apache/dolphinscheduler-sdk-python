@@ -126,9 +126,7 @@ def test_init_config_file(teardown_file_env, home: Any):
     if home:
         os.environ[ENV_PYDS_HOME] = home
     elif DEV_MODE:
-        pytest.skip(
-            "Avoid delete ~/pydolphinscheduler/config.yaml by accident when test locally."
-        )
+        pytest.skip("Avoid delete ~/pydolphinscheduler/config.yaml by accident when test locally.")
     assert not config_path().exists()
     configuration.init_config_file()
     assert config_path().exists()
@@ -149,9 +147,7 @@ def test_init_config_file_duplicate(teardown_file_env, home: Any):
     if home:
         os.environ[ENV_PYDS_HOME] = home
     elif DEV_MODE:
-        pytest.skip(
-            "Avoid delete ~/pydolphinscheduler/config.yaml by accident when test locally."
-        )
+        pytest.skip("Avoid delete ~/pydolphinscheduler/config.yaml by accident when test locally.")
     assert not config_path().exists()
     configuration.init_config_file()
     assert config_path().exists()
@@ -285,6 +281,4 @@ def test_token_alert(caplog):
     """Test alert message in function :func:`token_alert`."""
     with caplog.at_level(logging.WARNING):
         configuration.token_alert(None)
-    assert (
-        "API token is not set, falling back to username/password login." in caplog.text
-    )
+    assert "API token is not set, falling back to username/password login." in caplog.text

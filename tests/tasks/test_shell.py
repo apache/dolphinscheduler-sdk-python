@@ -106,9 +106,7 @@ def test_shell_get_define():
     "pydolphinscheduler.core.task.Task.gen_code_and_version",
     return_value=(123, 1),
 )
-def test_resources_local_shell_command_content(
-    mock_code_version, attr, expect, setup_crt_first
-):
+def test_resources_local_shell_command_content(mock_code_version, attr, expect, setup_crt_first):
     """Test task shell task command content through the local resource plug-in."""
     task = Shell(**attr)
     assert expect == getattr(task, "raw_script")

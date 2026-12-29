@@ -48,11 +48,7 @@ class BaseDataType:
         return str(value)
 
     def __eq__(self, data):
-        return (
-            type(self) is type(data)
-            and self.data_type == data.data_type
-            and self.value == data.value
-        )
+        return type(self) is type(data) and self.data_type == data.data_type and self.value == data.value
 
 
 def create_data_type(class_name, convert_func=None):
@@ -76,9 +72,7 @@ class ParameterType:
     LIST = create_data_type("LIST")
     FILE = create_data_type("FILE")
 
-    type_sets = {
-        key: value for key, value in locals().items() if not key.startswith("_")
-    }
+    type_sets = {key: value for key, value in locals().items() if not key.startswith("_")}
 
     _TYPE_MAPPING = {
         "int": INTEGER,
@@ -123,9 +117,7 @@ class ParameterHelper:
         parameters = []
         params = params or {}
         if not isinstance(params, dict):
-            raise PyDSParamException(
-                "Parameter `params` must be a dict, but get %s", type(params)
-            )
+            raise PyDSParamException("Parameter `params` must be a dict, but get %s", type(params))
         for key, value in params.items():
             if not isinstance(value, BaseDataType):
                 data_type_cls = ParameterHelper.infer_parameter_type(value)
@@ -141,9 +133,7 @@ class ParameterHelper:
         value_type = type(value).__name__
 
         if value_type not in ParameterType._TYPE_MAPPING:
-            raise PyDSParamException(
-                f"Can not infer parameter type {value}, please use ParameterType"
-            )
+            raise PyDSParamException(f"Can not infer parameter type {value}, please use ParameterType")
 
         data_type_cls = ParameterType._TYPE_MAPPING[value_type]
         return data_type_cls

@@ -59,9 +59,7 @@ class Procedure(BatchTask):
     @property
     def datasource(self) -> dict:
         """Get datasource for procedure task."""
-        datasource_task_u = Datasource.get_task_usage_4j(
-            self.datasource_name, self.datasource_type
-        )
+        datasource_task_u = Datasource.get_task_usage_4j(self.datasource_name, self.datasource_type)
         return {
             "datasource": datasource_task_u.id,
             "type": datasource_task_u.type,

@@ -231,9 +231,7 @@ def test_task_relation_to_dict():
         "conditionType": 0,
         "conditionParams": {},
     }
-    task_relation = TaskRelation(
-        pre_task_code=pre_task_code, post_task_code=post_task_code
-    )
+    task_relation = TaskRelation(pre_task_code=pre_task_code, post_task_code=post_task_code)
     assert task_relation.get_define() == expect
 
 
@@ -292,14 +290,12 @@ def test_two_tasks_shift(shift: str):
         upstream >> downstream
     else:
         assert False, f"Unexpect bit operator type {shift}."
-    assert (
-        1 == len(upstream._downstream_task_codes)
-        and downstream.code in upstream._downstream_task_codes
-    ), "Task downstream task attributes error, downstream codes size or specific code failed."
-    assert (
-        1 == len(downstream._upstream_task_codes)
-        and upstream.code in downstream._upstream_task_codes
-    ), "Task upstream task attributes error, upstream codes size or upstream code failed."
+    assert 1 == len(upstream._downstream_task_codes) and downstream.code in upstream._downstream_task_codes, (
+        "Task downstream task attributes error, downstream codes size or specific code failed."
+    )
+    assert 1 == len(downstream._upstream_task_codes) and upstream.code in downstream._upstream_task_codes, (
+        "Task upstream task attributes error, upstream codes size or upstream code failed."
+    )
 
 
 @pytest.mark.parametrize(
@@ -343,9 +339,7 @@ def test_add_duplicate(caplog):
     with Workflow("test_add_duplicate_workflow") as _:
         TaskWithCode(name="test_task_1", task_type="test", code=123, version=1)
         with caplog.at_level(logging.WARNING):
-            TaskWithCode(
-                name="test_task_duplicate_code", task_type="test", code=123, version=2
-            )
+            TaskWithCode(name="test_task_duplicate_code", task_type="test", code=123, version=2)
         assert all(
             [
                 caplog.text.startswith("WARNING  pydolphinscheduler"),
@@ -399,9 +393,7 @@ def test_use_deprecated_pd(caplog):
     new_callable=PropertyMock,
 )
 @patch("pydolphinscheduler.core.task.Task.get_plugin")
-def test_task_ext_attr(
-    m_plugin, m_raw_script, m_ext_attr, m_ext, m_code_version, val, expected
-):
+def test_task_ext_attr(m_plugin, m_raw_script, m_ext_attr, m_ext, m_code_version, val, expected):
     """Test task attribute ext_attr."""
     m_plugin.return_value.read_file.return_value = expected
     m_raw_script.return_value = val
@@ -508,9 +500,7 @@ def test_task_obtain_res_plugin_exception(m_get_content, m_code_version, attr):
     "pydolphinscheduler.core.task.Task.user_name",
     return_value="test_user",
 )
-def test_python_resource_list(
-    mock_code_version, mock_resource, mock_user_name, resources, expect
-):
+def test_python_resource_list(mock_code_version, mock_resource, mock_user_name, resources, expect):
     """Test python task resource list."""
     task = Task(
         name="python_resource_list.",

@@ -119,10 +119,7 @@ class Sql(BatchTask):
         which type of the SQL is. But if `param_sql_type` is specific
         will use the parameter overwrites the regexp way
         """
-        if (
-            self.param_sql_type == SqlType.SELECT
-            or self.param_sql_type == SqlType.NOT_SELECT
-        ):
+        if self.param_sql_type == SqlType.SELECT or self.param_sql_type == SqlType.NOT_SELECT:
             log.info(
                 "The sql type is specified by a parameter, with value %s",
                 self.param_sql_type,
@@ -141,9 +138,7 @@ class Sql(BatchTask):
     @property
     def datasource(self) -> dict:
         """Get datasource for procedure sql."""
-        datasource_task_u = Datasource.get_task_usage_4j(
-            self.datasource_name, self.datasource_type
-        )
+        datasource_task_u = Datasource.get_task_usage_4j(self.datasource_name, self.datasource_type)
         return {
             "datasource": datasource_task_u.id,
             "type": datasource_task_u.type,

@@ -38,9 +38,7 @@ def _exists_other_decorator(func: types.FunctionType) -> None:
     for line in lines:
         strip_line = line.strip()
         if strip_line.startswith("@") and not strip_line == "@task":
-            raise PyDSParamException(
-                "Do no support other decorators for function ``task`` decorator."
-            )
+            raise PyDSParamException("Do no support other decorators for function ``task`` decorator.")
 
 
 def task(func: types.FunctionType):

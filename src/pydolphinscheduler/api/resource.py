@@ -47,12 +47,7 @@ class ResourceAPI:
 
     def list_files(self, resource_type: str = "FILE") -> list[dict[str, Any]]:
         """List resources by type."""
-        nodes = (
-            self.client.request(
-                "GET", "/resources/list", params={"type": resource_type}
-            )
-            or []
-        )
+        nodes = self.client.request("GET", "/resources/list", params={"type": resource_type}) or []
         return _flatten_resource_tree(nodes)
 
     def get_file_info(self, full_name: str) -> dict[str, Any]:

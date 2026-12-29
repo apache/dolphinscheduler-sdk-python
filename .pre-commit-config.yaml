@@ -24,12 +24,15 @@ default_language_version:
   python: python3
 repos:
   # Python API Hooks
-  - repo: https://github.com/psf/black
-    rev: 22.3.0
-    hooks:
-      - id: black
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.0
+  - repo: local
     hooks:
       - id: ruff
-        args: [ --fix, --exit-non-zero-on-fix ]
+        name: ruff check
+        entry: uv run ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]

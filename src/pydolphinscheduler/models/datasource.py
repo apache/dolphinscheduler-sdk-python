@@ -114,9 +114,7 @@ class Datasource:
         :param datasource_type: datasource type, if not provided, will get datasource by name only
         :param client: optional DolphinClient instance
         """
-        ds = (client or get_default_client()).datasources.get_by_name(
-            datasource_name, datasource_type
-        )
+        ds = (client or get_default_client()).datasources.get_by_name(datasource_name, datasource_type)
         return cls(
             id_=ds["id"],
             name=ds["name"],
@@ -127,9 +125,7 @@ class Datasource:
         )
 
     @classmethod
-    def get_task_usage_4j(
-        cls, datasource_name: str, datasource_type: str | None = None
-    ) -> TaskUsage:
+    def get_task_usage_4j(cls, datasource_name: str, datasource_type: str | None = None) -> TaskUsage:
         """Get the necessary information of datasource for task usage in web UI."""
         datasource: Datasource = cls.get(datasource_name, datasource_type)
         return TaskUsage(

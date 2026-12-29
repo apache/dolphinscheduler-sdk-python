@@ -38,9 +38,7 @@ class OpenMLDB(BatchTask):
         "sql",
     }
 
-    def __init__(
-        self, name, zookeeper, zookeeper_path, execute_mode, sql, *args, **kwargs
-    ):
+    def __init__(self, name, zookeeper, zookeeper_path, execute_mode, sql, *args, **kwargs):
         super().__init__(name, TaskType.OPENMLDB, *args, **kwargs)
         self.zk = zookeeper
         self.zk_path = zookeeper_path

@@ -68,9 +68,7 @@ def test_class_status_status_name(obj: Status, expect: str):
 )
 def test_class_status_depend_item_list_no_expect_type(obj: Status, tasks: tuple):
     """Test class status and sub class raise error when assign not support type."""
-    with pytest.raises(
-        PyDSParamException, match=".*?only accept class Task or sub class Task, but get"
-    ):
+    with pytest.raises(PyDSParamException, match=".*?only accept class Task or sub class Task, but get"):
         obj(*tasks).get_define()
 
 
@@ -161,9 +159,7 @@ def test_condition_operator_relation(obj: ConditionOperator, expect: str):
         ),
     ],
 )
-def test_condition_operator_set_define_attr_not_support_type(
-    obj, status_or_operator, match
-):
+def test_condition_operator_set_define_attr_not_support_type(obj, status_or_operator, match):
     """Test class ConditionOperator parameter error, including parameter not same or type not support."""
     with pytest.raises(PyDSParamException, match=match):
         op = obj(*status_or_operator)
@@ -184,18 +180,14 @@ def test_condition_operator_set_define_attr_not_support_type(
         (Or, 3),
     ],
 )
-def test_condition_operator_set_define_attr_status(
-    obj: ConditionOperator, task_num: int
-):
+def test_condition_operator_set_define_attr_status(obj: ConditionOperator, task_num: int):
     """Test :func:`set_define_attr` with one or more class status."""
     attr = "depend_item_list"
 
     tasks = [Task(str(i), TEST_TYPE) for i in range(task_num)]
     status = Status(*tasks)
 
-    expect = [
-        {"depTaskCode": task.code, "status": status.status_name()} for task in tasks
-    ]
+    expect = [{"depTaskCode": task.code, "status": status.status_name()} for task in tasks]
 
     co = obj(status)
     co.set_define_attr()
@@ -219,9 +211,7 @@ def test_condition_operator_set_define_attr_status(
         (Or, (FAILURE, SUCCESS)),
     ],
 )
-def test_condition_operator_set_define_attr_mix_status(
-    obj: ConditionOperator, status: list[Status]
-):
+def test_condition_operator_set_define_attr_mix_status(obj: ConditionOperator, status: list[Status]):
     """Test :func:`set_define_attr` with one or more mixed status."""
     attr = "depend_item_list"
 
@@ -251,9 +241,7 @@ def test_condition_operator_set_define_attr_mix_status(
         (Or, 3),
     ],
 )
-def test_condition_operator_set_define_attr_operator(
-    obj: ConditionOperator, task_num: int
-):
+def test_condition_operator_set_define_attr_operator(obj: ConditionOperator, task_num: int):
     """Test :func:`set_define_attr` with one or more class condition operator."""
     attr = "depend_task_list"
 
@@ -341,9 +329,7 @@ def test_condition_get_define(mock_condition_code_version, mock_task_code_versio
     )
 
     name = "test_condition_get_define"
-    task = Condition(
-        name, condition=cond_operator, success_task=common_task, failed_task=common_task
-    )
+    task = Condition(name, condition=cond_operator, success_task=common_task, failed_task=common_task)
     expect_task_parmas = {
         "resourceList": [],
         "localParams": [],

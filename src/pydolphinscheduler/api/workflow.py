@@ -82,9 +82,7 @@ class WorkflowAPI:
             or []
         )
 
-    def get_code_and_version(
-        self, project_name: str, workflow_name: str, task_name: str
-    ) -> dict[str, int]:
+    def get_code_and_version(self, project_name: str, workflow_name: str, task_name: str) -> dict[str, int]:
         """Resolve existing task code/version or generate a new task code."""
         project = self.client.projects.get_or_create(project_name)
         project_code = project["code"]
@@ -130,9 +128,7 @@ class WorkflowAPI:
                 "pageSize": 10,
             },
         )
-        total_list = (
-            page.get("totalList", []) if isinstance(page, dict) else (page or [])
-        )
+        total_list = page.get("totalList", []) if isinstance(page, dict) else (page or [])
         if not total_list:
             self.release(project_code, workflow_code, "ONLINE")
             created = self.client.request_with_dialect(
@@ -266,15 +262,11 @@ class WorkflowAPI:
         """Ensure workflow is online and trigger a workflow instance."""
         project = self.client.projects.get_by_name(project_name)
         if project is None:
-            raise PyDSNotFoundException(
-                f"Can not find valid project by name {project_name}"
-            )
+            raise PyDSNotFoundException(f"Can not find valid project by name {project_name}")
         project_code = project["code"]
         dag_data = self.get_by_name(project_code, workflow_name)
         if dag_data is None:
-            raise PyDSNotFoundException(
-                f"Can not find valid workflow by name {workflow_name}"
-            )
+            raise PyDSNotFoundException(f"Can not find valid workflow by name {workflow_name}")
         wf_code = _extract_wf_obj(dag_data)["code"]
         self.release(project_code, wf_code, "ONLINE")
 
@@ -295,21 +287,15 @@ class WorkflowAPI:
             },
         )
 
-    def get_workflow_info(
-        self, project_name: str, workflow_name: str
-    ) -> dict[str, Any]:
+    def get_workflow_info(self, project_name: str, workflow_name: str) -> dict[str, Any]:
         """Get workflow metadata and ensure it is online (for SubWorkflow)."""
         project = self.client.projects.get_by_name(project_name)
         if project is None:
-            raise PyDSNotFoundException(
-                f"Can not find valid project by name {project_name}"
-            )
+            raise PyDSNotFoundException(f"Can not find valid project by name {project_name}")
         project_code = project["code"]
         dag_data = self.get_by_name(project_code, workflow_name)
         if dag_data is None:
-            raise PyDSNotFoundException(
-                f"Can not find valid workflow by name {workflow_name}"
-            )
+            raise PyDSNotFoundException(f"Can not find valid workflow by name {workflow_name}")
         wf_obj = _extract_wf_obj(dag_data)
         self.release(project_code, wf_obj["code"], "ONLINE")
         return {
@@ -327,15 +313,11 @@ class WorkflowAPI:
         """Get project, workflow, and optional task codes (for Dependent)."""
         project = self.client.projects.get_by_name(project_name)
         if project is None:
-            raise PyDSNotFoundException(
-                f"Can not find valid project by name {project_name}"
-            )
+            raise PyDSNotFoundException(f"Can not find valid project by name {project_name}")
         project_code = project["code"]
         dag_data = self.get_by_name(project_code, workflow_name)
         if dag_data is None:
-            raise PyDSNotFoundException(
-                f"Can not find valid workflow by name {workflow_name}"
-            )
+            raise PyDSNotFoundException(f"Can not find valid workflow by name {workflow_name}")
         wf_code = _extract_wf_obj(dag_data)["code"]
         result: dict[str, Any] = {
             "projectCode": project_code,

@@ -17,4 +17,9 @@
 
 """Init root of pydolphinscheduler."""
 
-__version__ = "4.1.0-dev"
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    __version__ = version("apache-dolphinscheduler")
+except PackageNotFoundError:  # pragma: no cover
+    __version__ = "0.0.0.dev0"

@@ -56,9 +56,7 @@ class S3(ResourcePlugin, Bucket):
         self.get_index(path, Symbol.SLASH, 3)
         self._bucket_file_info = S3FileInfo(
             bucket=elements[2].split(Symbol.POINT)[0],
-            file_path=Symbol.SLASH.join(
-                str(elements[i]) for i in range(3, len(elements))
-            ),
+            file_path=Symbol.SLASH.join(str(elements[i]) for i in range(3, len(elements))),
         )
 
     def read_file(self, suf: str):

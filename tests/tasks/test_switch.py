@@ -141,9 +141,7 @@ def test_switch_condition_set_define_attr_default():
 def test_switch_condition_set_define_attr_branch():
     """Test set :class:`Branch` to attribute on :class:`SwitchCondition`."""
     task = Task(TEST_NAME, TEST_TYPE)
-    switch_condition = SwitchCondition(
-        Branch("unittest1", task), Branch("unittest2", task)
-    )
+    switch_condition = SwitchCondition(Branch("unittest1", task), Branch("unittest2", task))
     expect = [
         {"condition": "unittest1", "nextNode": task.code},
         {"condition": "unittest2", "nextNode": task.code},
@@ -157,9 +155,7 @@ def test_switch_condition_set_define_attr_branch():
 def test_switch_condition_set_define_attr_mix_branch_and_default():
     """Test set bot :class:`Branch` and :class:`Default` to attribute on :class:`SwitchCondition`."""
     task = Task(TEST_NAME, TEST_TYPE)
-    switch_condition = SwitchCondition(
-        Branch("unittest1", task), Branch("unittest2", task), Default(task)
-    )
+    switch_condition = SwitchCondition(Branch("unittest1", task), Branch("unittest2", task), Default(task))
     expect = [
         {"condition": "unittest1", "nextNode": task.code},
         {"condition": "unittest2", "nextNode": task.code},
@@ -184,9 +180,7 @@ def test_switch_condition_get_define_default():
 def test_switch_condition_get_define_branch():
     """Test function :func:`get_define` with :class:`Branch` in :class:`SwitchCondition`."""
     task = Task(TEST_NAME, TEST_TYPE)
-    switch_condition = SwitchCondition(
-        Branch("unittest1", task), Branch("unittest2", task)
-    )
+    switch_condition = SwitchCondition(Branch("unittest1", task), Branch("unittest2", task))
     expect = {
         "dependTaskList": [
             {"condition": "unittest1", "nextNode": task.code},
@@ -200,9 +194,7 @@ def test_switch_condition_get_define_branch():
 def test_switch_condition_get_define_mix_branch_and_default():
     """Test function :func:`get_define` with both :class:`Branch` and :class:`Default`."""
     task = Task(TEST_NAME, TEST_TYPE)
-    switch_condition = SwitchCondition(
-        Branch("unittest1", task), Branch("unittest2", task), Default(task)
-    )
+    switch_condition = SwitchCondition(Branch("unittest1", task), Branch("unittest2", task), Default(task))
     expect = {
         "dependTaskList": [
             {"condition": "unittest1", "nextNode": task.code},
@@ -276,8 +268,5 @@ def test_switch_set_dep_workflow(mock_task_code_version):
             switch_child_2.code,
         }
         assert all(
-            [
-                child._upstream_task_codes == {switch.code}
-                for child in [switch_child_1, switch_child_2]
-            ]
+            [child._upstream_task_codes == {switch.code} for child in [switch_child_1, switch_child_2]]
         )

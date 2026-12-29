@@ -67,9 +67,7 @@ class DolphinClient:
         self.username = username if username is not None else configuration.API_USERNAME
         self.password = password if password is not None else configuration.API_PASSWORD
         self.timeout = timeout if timeout is not None else configuration.API_TIMEOUT
-        self.verify_ssl = (
-            verify_ssl if verify_ssl is not None else configuration.API_VERIFY_SSL
-        )
+        self.verify_ssl = verify_ssl if verify_ssl is not None else configuration.API_VERIFY_SSL
         self.dialect_mode = (dialect or configuration.API_DIALECT or "auto").lower()
         self.dialect: ApiDialect = resolve_dialect(self.dialect_mode)
 
@@ -160,9 +158,7 @@ class DolphinClient:
                 status_code=resp.status_code,
             ) from ex
 
-        if not isinstance(payload, dict) or (
-            "code" not in payload and "success" not in payload
-        ):
+        if not isinstance(payload, dict) or ("code" not in payload and "success" not in payload):
             return payload
 
         code = payload.get("code")
@@ -222,9 +218,7 @@ class DolphinClient:
             )
         except PyDSNotFoundException:
             if self.dialect_mode == "auto" and self.dialect.name != V3_DIALECT.name:
-                logger.info(
-                    "v4 endpoint returned 404; switching API dialect to v3 compatibility mode."
-                )
+                logger.info("v4 endpoint returned 404; switching API dialect to v3 compatibility mode.")
                 self.dialect = V3_DIALECT
                 return self.request(
                     method,

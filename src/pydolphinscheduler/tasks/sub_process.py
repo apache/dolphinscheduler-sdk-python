@@ -37,6 +37,4 @@ class SubProcess(SubWorkflow):
     """
 
     def __init__(self, name: str, process_definition_name: str, *args, **kwargs):
-        super().__init__(
-            name=name, workflow_name=process_definition_name, *args, **kwargs
-        )
+        super().__init__(name=name, workflow_name=process_definition_name, *args, **kwargs)

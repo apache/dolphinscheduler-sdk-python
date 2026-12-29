@@ -43,9 +43,7 @@ def write(
         if create:
             path.parent.mkdir(parents=True)
         else:
-            raise ValueError(
-                "Parent directory do not exists and set param `create` to `False`."
-            )
+            raise ValueError("Parent directory do not exists and set param `create` to `False`.")
     if not path.exists():
         with path.open(mode="w") as f:
             f.write(content)
@@ -53,6 +51,4 @@ def write(
         with path.open(mode="w") as f:
             f.write(content)
     else:
-        raise FileExistsError(
-            "File %s already exists and you choose not overwrite mode.", to_path
-        )
+        raise FileExistsError("File %s already exists and you choose not overwrite mode.", to_path)

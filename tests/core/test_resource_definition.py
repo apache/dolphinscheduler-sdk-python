@@ -35,9 +35,7 @@ def test_resource():
         "description": description,
         "userName": user_name,
     }
-    resourceDefinition = Resource(
-        name=name, content=content, description=description, user_name=user_name
-    )
+    resourceDefinition = Resource(name=name, content=content, description=description, user_name=user_name)
     assert resourceDefinition.get_define() == expect
 
 
@@ -46,9 +44,7 @@ def test_empty_content():
     name = "/dev/test.py"
     user_name = "test_user"
     description = "hello world"
-    resourceDefinition = Resource(
-        name=name, description=description, user_name=user_name
-    )
+    resourceDefinition = Resource(name=name, description=description, user_name=user_name)
     with pytest.raises(
         PyDSParamException,
         match="`content` is required when create or update resource.",

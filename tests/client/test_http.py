@@ -72,9 +72,7 @@ def test_username_password_login_and_401_retry():
             httpx.Response(200, json={"code": "0", "msg": "success", "data": []}),
         ]
     )
-    with DolphinClient(
-        url=BASE_URL, token="", username="admin", password="pwd"
-    ) as client:
+    with DolphinClient(url=BASE_URL, token="", username="admin", password="pwd") as client:
         res = client.request("GET", "/projects/list")
         assert res == []
         assert login_route.call_count == 2
@@ -83,30 +81,25 @@ def test_username_password_login_and_401_retry():
 
 def test_missing_credentials_raises_auth_error():
     """Test missing token and username/password raises PyDSAuthException."""
-    with DolphinClient(
-        url=BASE_URL, token="", username="", password=""
-    ) as client, pytest.raises(PyDSAuthException):
+    with (
+        DolphinClient(url=BASE_URL, token="", username="", password="") as client,
+        pytest.raises(PyDSAuthException),
+    ):
         client.request("GET", "/projects/list")
 
 
 @respx.mock
 def test_error_status_mapping():
     """Test HTTP and business error mapping."""
-    respx.get(f"{BASE_URL}/auth-err").mock(
-        return_value=httpx.Response(403, text="forbidden")
-    )
-    respx.get(f"{BASE_URL}/not-found").mock(
-        return_value=httpx.Response(404, text="not found")
-    )
+    respx.get(f"{BASE_URL}/auth-err").mock(return_value=httpx.Response(403, text="forbidden"))
+    respx.get(f"{BASE_URL}/not-found").mock(return_value=httpx.Response(404, text="not found"))
     respx.get(f"{BASE_URL}/server-err").mock(
         return_value=httpx.Response(500, json={"code": "10001", "msg": "boom"})
     )
     respx.get(f"{BASE_URL}/biz-err").mock(
         return_value=httpx.Response(200, json={"code": "50001", "msg": "bad param"})
     )
-    respx.get(f"{BASE_URL}/bad-json").mock(
-        return_value=httpx.Response(200, text="not-json")
-    )
+    respx.get(f"{BASE_URL}/bad-json").mock(return_value=httpx.Response(200, text="not-json"))
 
     with DolphinClient(url=BASE_URL, token="tok") as client:
         with pytest.raises(PyDSAuthException):
@@ -124,12 +117,10 @@ def test_error_status_mapping():
 @respx.mock
 def test_auto_dialect_fallback_to_v3():
     """Test auto dialect falls back from v4 to v3 when v4 endpoint returns 404."""
-    v4_route = respx.get(
-        f"{BASE_URL}/projects/100/workflow-definition/query-by-name"
-    ).mock(return_value=httpx.Response(404, text="not found"))
-    v3_route = respx.get(
-        f"{BASE_URL}/projects/100/process-definition/query-by-name"
-    ).mock(
+    v4_route = respx.get(f"{BASE_URL}/projects/100/workflow-definition/query-by-name").mock(
+        return_value=httpx.Response(404, text="not found")
+    )
+    v3_route = respx.get(f"{BASE_URL}/projects/100/process-definition/query-by-name").mock(
         return_value=httpx.Response(
             200,
             json={

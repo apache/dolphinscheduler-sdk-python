@@ -31,9 +31,7 @@ WORKFLOW_NAME = "test_workflow"
 TASK_NAME = "test_task"
 
 
-@patch(
-    "pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(12345, 1)
-)
+@patch("pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(12345, 1))
 def test_single_task_outside(mock_code):
     """Test single decorator task which outside workflow."""
 
@@ -49,15 +47,10 @@ def test_single_task_outside(mock_code):
 
     pd_task = workflow.tasks[12345]
     assert pd_task.name == "foo"
-    assert (
-        pd_task.raw_script
-        == 'TASK_NAME = "test_task"\n\n\ndef foo():\n    print(TASK_NAME)\nfoo()'
-    )
+    assert pd_task.raw_script == 'TASK_NAME = "test_task"\n\n\ndef foo():\n    print(TASK_NAME)\nfoo()'
 
 
-@patch(
-    "pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(12345, 1)
-)
+@patch("pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(12345, 1))
 def test_single_task_inside(mock_code):
     """Test single decorator task which inside workflow."""
     with Workflow(WORKFLOW_NAME) as workflow:
@@ -73,15 +66,10 @@ def test_single_task_inside(mock_code):
 
     pd_task = workflow.tasks[12345]
     assert pd_task.name == "foo"
-    assert (
-        pd_task.raw_script
-        == 'TASK_NAME = "test_task"\n\n\ndef foo():\n    print(TASK_NAME)\nfoo()'
-    )
+    assert pd_task.raw_script == 'TASK_NAME = "test_task"\n\n\ndef foo():\n    print(TASK_NAME)\nfoo()'
 
 
-@patch(
-    "pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(12345, 1)
-)
+@patch("pydolphinscheduler.core.task.Task.gen_code_and_version", return_value=(12345, 1))
 def test_addition_decorator_error(mock_code):
     """Test error when using task decorator to a function already have decorator."""
 
@@ -91,9 +79,7 @@ def test_addition_decorator_error(mock_code):
         print(TASK_NAME)
 
     with Workflow(WORKFLOW_NAME) as workflow:  # noqa: F841
-        with pytest.raises(
-            PyDSParamException, match="Do no support other decorators for.*"
-        ):
+        with pytest.raises(PyDSParamException, match="Do no support other decorators for.*"):
             foo()
 
 

@@ -108,9 +108,7 @@ def test_property_task_params(mock_code_version, attr, expect):
 def test_python_task_not_support_code(mock_code, script_code):
     """Test python task parameters."""
     name = "not_support_code_type"
-    with pytest.raises(
-        PyDSParamException, match="Parameter definition do not support .*?"
-    ):
+    with pytest.raises(PyDSParamException, match="Parameter definition do not support .*?"):
         task = Python(name, script_code)
         task.raw_script
 
@@ -173,9 +171,7 @@ def test_python_get_define(name, script_code, raw):
     "pydolphinscheduler.core.task.Task.gen_code_and_version",
     return_value=(123, 1),
 )
-def test_resources_local_python_command_content(
-    mock_code_version, attr, expect, setup_crt_first
-):
+def test_resources_local_python_command_content(mock_code_version, attr, expect, setup_crt_first):
     """Test task Python definition content through the local resource plug-in."""
     python = Python(**attr)
     assert expect == getattr(python, "definition")
@@ -198,9 +194,7 @@ def test_python_get_define_cpu_and_memory(resource_limit):
         "pydolphinscheduler.core.task.Task.gen_code_and_version",
         return_value=(code, version),
     ):
-        python = Python(
-            name="task", definition="print('hello world.')", **resource_limit
-        )
+        python = Python(name="task", definition="print('hello world.')", **resource_limit)
         assert "cpuQuota" in python.get_define()
         assert "memoryMax" in python.get_define()
 

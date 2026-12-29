@@ -44,9 +44,7 @@ class MR(Engine):
         *args,
         **kwargs,
     ):
-        super().__init__(
-            name, TaskType.MR, main_class, main_package, program_type, *args, **kwargs
-        )
+        super().__init__(name, TaskType.MR, main_class, main_package, program_type, *args, **kwargs)
         self.app_name = app_name
         self.main_args = main_args
         self.others = others

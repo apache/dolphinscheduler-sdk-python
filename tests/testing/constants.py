@@ -48,9 +48,7 @@ ENV_PYDS_HOME = "PYDS_HOME"
 
 # whether in dev mode, if true we will add or remove some tests. Or make be and more detail infos when
 # test failed.
-DEV_MODE = str(
-    os.environ.get("PY_DOLPHINSCHEDULER_DEV_MODE", False)
-).strip().lower() in {"true", "t", "1"}
+DEV_MODE = str(os.environ.get("PY_DOLPHINSCHEDULER_DEV_MODE", False)).strip().lower() in {"true", "t", "1"}
 
 # default token
 TOKEN = "jwUDzpLsNKEFER4*a8gruBH_GsAurNxU7A@Xc"

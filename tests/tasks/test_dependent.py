@@ -147,9 +147,7 @@ def test_deprecated_dependent_when_process_definition_name(mock_task_info):
 
 def test_dependent_item_date_error():
     """Test error when pass None to dependent_date."""
-    with pytest.raises(
-        PyDSParamException, match="Parameter dependent_date must provider.*?"
-    ):
+    with pytest.raises(PyDSParamException, match="Parameter dependent_date must provider.*?"):
         DependentItem(
             project_name=TEST_PROJECT,
             workflow_name=TEST_WORKFLOW,
@@ -429,9 +427,7 @@ def test_operator_dependent_item(
                         }
                     ],
                 }
-                for (par_op, chr_op) in itertools.product(
-                    TEST_OPERATOR_LIST, TEST_OPERATOR_LIST
-                )
+                for (par_op, chr_op) in itertools.product(TEST_OPERATOR_LIST, TEST_OPERATOR_LIST)
             ],
         ),
         # Test dependent operator (And | Or) with two dependent task list
@@ -479,9 +475,7 @@ def test_operator_dependent_item(
                         }
                     ],
                 }
-                for (par_op, chr_op) in itertools.product(
-                    TEST_OPERATOR_LIST, TEST_OPERATOR_LIST
-                )
+                for (par_op, chr_op) in itertools.product(TEST_OPERATOR_LIST, TEST_OPERATOR_LIST)
             ],
         ),
         # Test dependent operator (And | Or) with multiply dependent task list
@@ -542,9 +536,7 @@ def test_operator_dependent_item(
                         }
                     ],
                 }
-                for (par_op, chr_op) in itertools.product(
-                    TEST_OPERATOR_LIST, TEST_OPERATOR_LIST
-                )
+                for (par_op, chr_op) in itertools.product(TEST_OPERATOR_LIST, TEST_OPERATOR_LIST)
             ],
         ),
     ],
@@ -725,13 +717,9 @@ def test_operator_dependent_task_list_multi_dependent_list(
         dependent_item_kwargs = args[1]
 
         for dop_idx, dpt_ops in enumerate(dependent_operator):
-            dependent_task_list = [
-                dpt_op(DependentItem(**dependent_item_kwargs)) for dpt_op in dpt_ops
-            ]
+            dependent_task_list = [dpt_op(DependentItem(**dependent_item_kwargs)) for dpt_op in dpt_ops]
             op = operator(*dependent_task_list)
-            assert (
-                expect[expect_idx] == op.get_define()
-            ), f"Failed with operator syntax {operator}.{dpt_ops}"
+            assert expect[expect_idx] == op.get_define(), f"Failed with operator syntax {operator}.{dpt_ops}"
             expect_idx += 1
 
 

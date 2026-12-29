@@ -62,9 +62,7 @@ def test_conv_to_schedule(src: datetime, expect: str) -> None:
 )
 def test_conv_from_str_success(src: str, expect: datetime) -> None:
     """Test function conv_from_str success case."""
-    assert expect == conv_from_str(
-        src
-    ), f"Function conv_from_str convert {src} not expect to {expect}."
+    assert expect == conv_from_str(src), f"Function conv_from_str convert {src} not expect to {expect}."
 
 
 @pytest.mark.parametrize(
@@ -79,9 +77,7 @@ def test_conv_from_str_success(src: str, expect: datetime) -> None:
 )
 def test_conv_from_str_not_impl(src: str) -> None:
     """Test function conv_from_str fail case."""
-    with pytest.raises(
-        NotImplementedError, match=".*? could not be convert to datetime for now."
-    ):
+    with pytest.raises(NotImplementedError, match=".*? could not be convert to datetime for now."):
         conv_from_str(src)
 
 
