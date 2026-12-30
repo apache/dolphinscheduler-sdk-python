@@ -41,7 +41,7 @@ class Project(BaseSide):
     def _api(self):
         return (self._client or get_default_client()).projects
 
-    def create_if_not_exists(self, user=configuration.USER_NAME) -> None:
+    def create_if_not_exists(self, user: str | None = None) -> None:
         """Create Project if not exists."""
         project = self._api().get_or_create(self.name, self.description)
         if isinstance(project, dict):
@@ -50,7 +50,7 @@ class Project(BaseSide):
     @classmethod
     def get_project_by_name(
         cls,
-        user=configuration.USER_NAME,
+        user: str | None = None,
         name=None,
         client: DolphinClient | None = None,
     ) -> Project:
@@ -66,7 +66,7 @@ class Project(BaseSide):
 
     def update(
         self,
-        user=configuration.USER_NAME,
+        user: str | None = None,
         project_code=None,
         project_name=None,
         description=None,
@@ -76,7 +76,7 @@ class Project(BaseSide):
         self.name = project_name
         self.description = description
 
-    def delete(self, user=configuration.USER_NAME) -> None:
+    def delete(self, user: str | None = None) -> None:
         """Delete Project."""
         self._api().delete(self.code)
         self.delete_all()

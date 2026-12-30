@@ -19,7 +19,6 @@
 
 from __future__ import annotations
 
-from pydolphinscheduler import configuration
 from pydolphinscheduler.models import Base
 
 
@@ -32,9 +31,7 @@ class BaseSide(Base):
     @classmethod
     def create_if_not_exists(
         cls,
-        # TODO comment for avoiding cycle import
-        # user: Optional[User] = ProcessDefinitionDefault.USER
-        user=configuration.WORKFLOW_USER,
+        user: str | None = None,
     ):
         """Create Base if not exists."""
         raise NotImplementedError

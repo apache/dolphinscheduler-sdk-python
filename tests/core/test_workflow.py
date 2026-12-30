@@ -54,15 +54,7 @@ def test_workflow_key_attr(func):
         ("project", Project(configuration.WORKFLOW_PROJECT)),
         (
             "user",
-            User(
-                configuration.USER_NAME,
-                configuration.USER_PASSWORD,
-                configuration.USER_EMAIL,
-                configuration.USER_PHONE,
-                configuration.USER_TENANT,
-                configuration.WORKFLOW_QUEUE,
-                configuration.USER_STATE,
-            ),
+            User(configuration.API_USERNAME),
         ),
         ("worker_group", configuration.WORKFLOW_WORKER_GROUP),
         ("warning_type", configuration.WORKFLOW_WARNING_TYPE),
