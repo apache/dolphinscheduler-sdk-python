@@ -275,6 +275,7 @@ def test_workflow_api_ds_3_1_sends_tenant_code():
             _ok({"processDefinition": {"id": 1, "code": 2001, "name": "wf", "releaseState": "ONLINE"}}),
         ]
     )
+    respx.get(f"{BASE_URL}/projects/10/process-definition").mock(return_value=_ok({"totalList": []}))
     post_route = respx.post(f"{BASE_URL}/projects/10/process-definition").mock(
         return_value=_ok({"code": 2001})
     )
@@ -379,3 +380,21 @@ def test_project_and_tenant_compat_for_3_0():
 
     assert "userName=admin" in proj_put.calls[0].request.content.decode()
     assert "queueId=1" in ten_put.calls[0].request.content.decode()
+
+
+@respx.mock
+def test_workflow_get_by_name_falls_back_to_paging_on_api_error():
+    """Test WorkflowAPI.get_by_name falls back to paging + get_by_code if query-by-name errors."""
+    respx.get(f"{BASE_URL}/projects/10/process-definition/query-by-name").mock(
+        return_value=httpx.Response(200, json={"code": 50003, "msg": "process definition wf does not exist"})
+    )
+    respx.get(f"{BASE_URL}/projects/10/process-definition").mock(
+        return_value=_ok({"totalList": [{"code": 2001, "name": "wf"}]})
+    )
+    respx.get(f"{BASE_URL}/projects/10/process-definition/2001").mock(
+        return_value=_ok({"processDefinition": {"code": 2001, "name": "wf"}})
+    )
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.1.9") as client:
+        res = client.workflows.get_by_name(10, "wf")
+        assert res["processDefinition"]["code"] == 2001

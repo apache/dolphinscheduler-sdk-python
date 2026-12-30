@@ -74,6 +74,15 @@ def docker_setup_teardown():
             sys.__stderr__.write(api_err + "\n")
             sys.__stderr__.flush()
         container_logs = container.logs().decode("utf-8", errors="replace")
+        stdout_err = "\n".join(
+            line
+            for line in container_logs.splitlines()
+            if any(k in line for k in ("ERROR", "Exception", "Caused by", "at org.apache.dolphinscheduler"))
+        )
+        if not api_err and stdout_err:
+            sys.__stderr__.write("\n=== Container stdout ERRORs (last 80 lines) ===\n")
+            sys.__stderr__.write("\n".join(stdout_err.splitlines()[-80:]) + "\n")
+            sys.__stderr__.flush()
         logger.info(
             "Finished integration tests run, Container logs: %s",
             container_logs,

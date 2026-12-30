@@ -101,6 +101,24 @@ class WorkflowAPI:
             return None
         except PyDSApiException as exc:
             logger.warning("get_by_name(%s, %s) returned API error: %s", project_code, name, exc)
+            if not self.client.ensure_dialect().query_by_name_requires_tenant:
+                return None
+            try:
+                page = self.client.request_with_dialect(
+                    "GET",
+                    lambda d: f"/projects/{project_code}/{d.workflow_definition_path}",
+                    params_fn=lambda _d: {"searchVal": name, "pageNo": 1, "pageSize": 100},
+                )
+                items = page.get("totalList", []) if isinstance(page, dict) else (page or [])
+                for item in items:
+                    if item.get("name") == name and item.get("code") is not None:
+                        wf_code = item["code"]
+                        return self.client.request_with_dialect(
+                            "GET",
+                            lambda d: f"/projects/{project_code}/{d.workflow_definition_path}/{wf_code}",
+                        )
+            except (PyDSNotFoundException, PyDSApiException):
+                pass
             return None
 
     def gen_task_codes(self, project_code: int, gen_num: int = 1) -> list[int]:
