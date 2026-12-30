@@ -31,6 +31,8 @@ it will instantiate and run all the task it have.
 
 # [start tutorial]
 # [start package_import]
+from datetime import datetime, timedelta
+
 # Import Workflow object to define your workflow attributes
 from pydolphinscheduler.core.workflow import Workflow
 
@@ -43,7 +45,7 @@ from pydolphinscheduler.tasks.shell import Shell
 with Workflow(
     name="tutorial",
     schedule="0 0 0 * * ? *",
-    start_time="2021-01-01",
+    start_time=datetime.now() + timedelta(days=2),
 ) as workflow:
     # [end workflow_declare]
     # [start task_declare]

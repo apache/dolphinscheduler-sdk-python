@@ -62,9 +62,17 @@ def docker_setup_teardown():
         container = docker_wrapper.run_until_log(log="Started ServerConnector", tty=True, ports=ports)
         assert container is not None
         yield
-        container_logs = container.logs()
+        container_logs = container.logs().decode("utf-8", errors="replace")
+        error_lines = [
+            line
+            for line in container_logs.splitlines()
+            if any(k in line for k in ("ERROR", "Exception", "Caused by", "at org.apache.dolphinscheduler"))
+        ]
+        if error_lines:
+            print("\n=== Container ERROR logs (last 80 lines) ===")
+            print("\n".join(error_lines[-80:]))
         logger.info(
             "Finished integration tests run, Container logs: %s",
-            container_logs.decode("utf-8"),
+            container_logs,
         )
         docker_wrapper.remove_container()

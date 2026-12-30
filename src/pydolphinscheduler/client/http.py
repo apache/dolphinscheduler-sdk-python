@@ -279,7 +279,9 @@ class DolphinClient:
         if isinstance(items, list):
             for item in items:
                 if isinstance(item, dict):
-                    raw_type = item.get("taskType") or item.get("taskName")
+                    # DS 3.1.x FavTaskDto uses `taskName` for task type and `taskType` for category;
+                    # DS 3.2+ renamed them to `taskType` and `taskCategory`.
+                    raw_type = item.get("taskName") or item.get("taskType")
                     if raw_type:
                         task_types.add(str(raw_type).strip().upper())
 

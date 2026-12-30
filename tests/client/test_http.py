@@ -244,7 +244,13 @@ def test_get_supported_task_types_and_caching():
         side_effect=[
             httpx.Response(
                 200,
-                json={"code": 0, "data": [{"taskType": "SHELL"}, {"taskName": "python"}]},
+                json={
+                    "code": 0,
+                    "data": [
+                        {"taskType": "SHELL"},
+                        {"taskName": "python", "taskType": "UNIVERSAL"},
+                    ],
+                },
             ),
             httpx.Response(404, text="not found"),
         ]

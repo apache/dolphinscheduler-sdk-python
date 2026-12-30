@@ -39,9 +39,13 @@ EXAMPLE_REQUIRED_TASK_TYPES = {
     "task_switch_example": "SWITCH",
 }
 
+# DS 3.0.6 standalone lacks SageMaker/MLflow/DVC/OpenMLDB plugins and requires a bound tenant for sub-workflow run.
 DS_3_0_UNSUPPORTED_EXAMPLES = {
     "task_dvc_example",
+    "task_mlflow_example",
     "task_openmldb_example",
+    "task_sagemaker_example",
+    "task_sub_workflow_example",
 }
 
 
