@@ -30,7 +30,7 @@ PyDolphinScheduler lets you define workflows in Python or YAML and submit them d
 - **`pydolphinscheduler.core`**: Core workflow, task, dependency, parameter, and YAML parser abstractions.
 - **`pydolphinscheduler.tasks`**: Built-in task plugins and the `@task` decorator.
 
-For more details, see the [Architecture](https://dolphinscheduler.apache.org/python/architecture.html) and [Core Concepts](https://dolphinscheduler.apache.org/python/concept.html) documentation.
+For more details, see the [Architecture](./docs/source/architecture.rst) and [Core Concepts](https://dolphinscheduler.apache.org/python/concept.html) documentation.
 
 ## Development Environment Setup
 
