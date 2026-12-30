@@ -86,11 +86,12 @@ style = [
     "ruff>=0.15",
 ]
 doc = [
-    "sphinx>=8.0",
-    "sphinx_rtd_theme>=3.0",
-    "sphinx-click>=6.0",
-    "sphinx-inline-tabs>=2025.12",
-    "sphinx-copybutton>=0.5.0",
+    "sphinx>=9.2.0; python_version >= '3.13'",
+    "sphinx_rtd_theme>=3.0; python_version >= '3.13'",
+    "sphinx-click>=6.0; python_version >= '3.13'",
+    "sphinx-inline-tabs>=2025.12; python_version >= '3.13'",
+    "sphinx-copybutton>=0.5.0; python_version >= '3.13'",
+    "docutils>=0.23.1; python_version >= '3.13'",
 ]
 dev = [
     { include-group = "test" },
