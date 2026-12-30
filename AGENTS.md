@@ -109,7 +109,7 @@ uv run pytest tests/client/test_http.py
 ### Documentation Build
 
 ```shell
-uv run make -C docs clean && uv run make -C docs html
+uv run sphinx-build -M clean docs/source docs/build && uv run sphinx-build -M html docs/source docs/build -W
 ```
 
 ### Integration Tests
