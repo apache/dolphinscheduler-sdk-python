@@ -80,7 +80,7 @@ docker run --name dolphinscheduler-standalone-server \
   -d apache/dolphinscheduler-standalone-server:latest
 ```
 
-Once started, open the DolphinScheduler Web UI at `http://localhost:12345/dolphinscheduler`. For other installation methods, see the [DolphinScheduler Quick Start](https://dolphinscheduler.apache.org/en-us/docs/latest/user_doc/guide/installation/standalone.html).
+Once started, open the DolphinScheduler Web UI at `http://localhost:12345/dolphinscheduler`. For other installation methods, see the [DolphinScheduler Quick Start](https://dolphinscheduler.apache.org/#/en-us/docs/3.2.2/guide/start/quick-start).
 
 ### 3. Run an Example
 

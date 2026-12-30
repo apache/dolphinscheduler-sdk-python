@@ -170,4 +170,4 @@ Next Steps
 - :doc:`tasks/index` — Explore all 21+ built-in task types.
 - :doc:`config` — Customize defaults via environment variables or ``config.yaml``.
 
-.. _`Apache DolphinScheduler binary distribution`: https://dolphinscheduler.apache.org/en-us/docs/latest/user_doc/guide/installation/standalone.html
+.. _`Apache DolphinScheduler binary distribution`: https://dolphinscheduler.apache.org/#/en-us/docs/3.2.2/guide/installation/standalone

@@ -238,5 +238,5 @@ Next Steps
 - Learn about :doc:`parameters` to pass variables between tasks.
 - Check :doc:`yaml_workflow` for YAML templating macros (``$FILE``, ``$WORKFLOW``, ``$ENV``, ``${CONFIG.*}``).
 
-.. _`DolphinScheduler project page`: https://dolphinscheduler.apache.org/en-us/docs/latest/user_doc/guide/project.html
+.. _`DolphinScheduler project page`: https://dolphinscheduler.apache.org/#/en-us/docs/3.2.2/guide/project/workflow-definition
 .. _`Python context manager`: https://docs.python.org/3/library/stdtypes.html#context-manager-types

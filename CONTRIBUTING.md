@@ -130,7 +130,7 @@ uv run pytest tests/integration/
 
 #### Option 2: Connect to an Already-Running Standalone Server
 
-Start DolphinScheduler's `StandaloneServer` in IntelliJ IDEA (see the [DolphinScheduler development setup](https://dolphinscheduler.apache.org/en-us/docs/dev/user_doc/contribute/development-environment-setup.html)), then run:
+Start DolphinScheduler's `StandaloneServer` in IntelliJ IDEA (see the [DolphinScheduler development setup](https://dolphinscheduler.apache.org/#/en-us/docs/3.2.2/contribute/development-environment-setup)), then run:
 
 ```shell
 skip_launch_docker=true uv run pytest tests/integration/
