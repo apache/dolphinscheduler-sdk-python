@@ -67,7 +67,7 @@ class Engine(BatchTask):
         return self._resource
 
     def get_jar_id(self) -> int:
-        """Get jar id from java gateway, a wrapper for :func:`get_resource_info`."""
+        """Get jar id from REST API, a wrapper for :func:`get_resource_info`."""
         return self.get_resource_info(self.program_type, self.main_package).get("id")
 
     @property

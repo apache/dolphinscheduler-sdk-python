@@ -55,10 +55,6 @@ class PyDSNotFoundException(PyDSApiException):
     """Exception for pydolphinscheduler resource not found error."""
 
 
-class PyDSJavaGatewayException(PyDSApiException):
-    """Deprecated alias for :class:`PyDSApiException`."""
-
-
 class PyDSWorkflowNotAssignException(PyDSBaseException):
     """Exception for pydolphinscheduler workflow not assign error."""
 

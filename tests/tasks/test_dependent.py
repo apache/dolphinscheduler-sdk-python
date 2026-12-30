@@ -76,7 +76,7 @@ TEST_OPERATOR_LIST = ("AND", "OR")
     ],
 )
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": TEST_PROJECT_CODE,
         "workflowDefinitionCode": TEST_DEFINITION_CODE,
@@ -115,7 +115,7 @@ def test_dependent_item_get_define(mock_task_info, dep_date, dep_cycle):
 
 
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": TEST_PROJECT_CODE,
         "workflowDefinitionCode": TEST_DEFINITION_CODE,
@@ -208,7 +208,7 @@ def test_dependent_item_code_parameter(task_name: dict, result: str | None):
     ],
 )
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": TEST_PROJECT_CODE,
         "workflowDefinitionCode": TEST_DEFINITION_CODE,
@@ -349,7 +349,7 @@ def test_dependent_operator_set_define_error(mock_code, arg_list):
     ],
 )
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": TEST_PROJECT_CODE,
         "workflowDefinitionCode": TEST_DEFINITION_CODE,
@@ -542,7 +542,7 @@ def test_operator_dependent_item(
     ],
 )
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": TEST_PROJECT_CODE,
         "workflowDefinitionCode": TEST_DEFINITION_CODE,
@@ -672,7 +672,7 @@ def get_dep_task_list(*operator):
     ],
 )
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": TEST_PROJECT_CODE,
         "workflowDefinitionCode": TEST_DEFINITION_CODE,
@@ -724,7 +724,7 @@ def test_operator_dependent_task_list_multi_dependent_list(
 
 
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": TEST_PROJECT_CODE,
         "workflowDefinitionCode": TEST_DEFINITION_CODE,

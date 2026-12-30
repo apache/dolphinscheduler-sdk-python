@@ -218,10 +218,7 @@ class Workflow(Base):
 
     @property
     def user(self) -> User:
-        """Get user object.
-
-        For now we just get from python models but not from java gateway models, so it may not correct.
-        """
+        """Get user object."""
         return User(name=self._user)
 
     @staticmethod
@@ -326,7 +323,7 @@ class Workflow(Base):
 
     @property
     def schedule_json(self) -> dict | None:
-        """Get schedule parameter json object. This is requests from java gateway interface."""
+        """Get schedule parameter json object for the REST API."""
         if not self.schedule:
             return None
         else:
@@ -348,7 +345,7 @@ class Workflow(Base):
         """Handle root task property :class:`pydolphinscheduler.core.task.TaskRelation`.
 
         Root task in DAG do not have dominant upstream node, but we have to add an exactly default
-        upstream task with task_code equal to `0`. This is requests from java gateway interface.
+        upstream task with task_code equal to `0` as required by the REST API.
         """
         from pydolphinscheduler.core.task import TaskRelation
 
@@ -416,7 +413,7 @@ class Workflow(Base):
     def _pre_submit_check(self):
         """Check specific condition satisfy before.
 
-        This method should be called before workflow submit to java gateway
+        This method should be called before workflow submission to the REST API.
         For now, we have below checker:
         * `self.param` or at least one local param of task should be set if task `switch` in this workflow.
         """

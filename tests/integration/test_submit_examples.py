@@ -15,7 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
-"""Test whether success submit examples DAG to PythonGatewayService."""
+"""Test whether examples DAG can be submitted via DolphinScheduler REST API."""
 
 import subprocess
 import sys
@@ -32,7 +32,7 @@ from tests.testing.path import path_example
     [path for path in path_example.iterdir() if path.is_file() and path.stem not in ignore_exec_examples],
 )
 def test_exec_white_list_example(example_path: Path):
-    """Test execute examples and submit DAG to PythonGatewayService."""
+    """Test execute examples and submit DAG via DolphinScheduler REST API."""
     try:
         # Because our task decorator used module ``inspect`` to get the source, and it will
         # raise IOError when call it by built-in function ``exec``, so we change to ``subprocess.check_call``

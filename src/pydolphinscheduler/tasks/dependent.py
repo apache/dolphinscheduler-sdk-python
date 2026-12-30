@@ -33,8 +33,8 @@ DEPENDENT_ALL_TASK_IN_WORKFLOW = "0"
 class DependentDate(str):
     """Constant of Dependent date value.
 
-    These values set according to Java server models, if you want to add and change it,
-    please change Java server models first.
+    These values are set according to DolphinScheduler server models, if you want to add and change it,
+    please change the server models first.
     """
 
     # TODO Maybe we should add parent level to DependentDate for easy to use, such as
@@ -128,12 +128,12 @@ class DependentItem(Base):
     @property
     def project_code(self) -> str:
         """Get dependent project code."""
-        return self.get_code_from_gateway().get("projectCode")
+        return self.get_code_from_api().get("projectCode")
 
     @property
     def definition_code(self) -> str:
         """Get dependent workflow code."""
-        return self.get_code_from_gateway().get("workflowDefinitionCode")
+        return self.get_code_from_api().get("workflowDefinitionCode")
 
     @property
     def dep_task_code(self) -> str:
@@ -141,7 +141,7 @@ class DependentItem(Base):
         if self.is_all_task:
             return DEPENDENT_ALL_TASK_IN_WORKFLOW
         else:
-            return self.get_code_from_gateway().get("taskDefinitionCode")
+            return self.get_code_from_api().get("taskDefinitionCode")
 
     # TODO Maybe we should get cycle from dependent date class.
     @property
@@ -176,7 +176,7 @@ class DependentItem(Base):
         )
         return param
 
-    def get_code_from_gateway(self) -> dict:
+    def get_code_from_api(self) -> dict:
         """Get project, definition, task code from given parameter."""
         if self._code:
             return self._code
@@ -185,7 +185,7 @@ class DependentItem(Base):
             self._code = client.workflows.get_dependent_info(*self.code_parameter)
             return self._code
         except Exception as ex:
-            raise PyDSApiException("Function get_code_from_gateway error.") from ex
+            raise PyDSApiException("Function get_code_from_api error.") from ex
 
 
 class DependentOperator(Base):

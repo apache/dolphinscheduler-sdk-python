@@ -45,7 +45,7 @@ class Status(Base):
         return cls.__name__.upper()
 
     def get_define(self, camel_attr: bool = True) -> list:
-        """Get status definition attribute communicate to Java gateway server."""
+        """Get status definition attribute for the DolphinScheduler REST API."""
         content = []
         for task in self.tasks:
             if not isinstance(task, Task):
@@ -183,7 +183,7 @@ class Condition(BatchTask):
 
     @property
     def condition_result(self) -> dict:
-        """Get condition result define for java gateway."""
+        """Get condition result define for the REST API."""
         return {
             "successNode": [self.success_task.code],
             "failedNode": [self.failed_task.code],

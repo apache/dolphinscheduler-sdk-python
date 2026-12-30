@@ -65,7 +65,6 @@ source = { editable = "." }
 dependencies = [
     { name = "click" },
     { name = "httpx" },
-    { name = "packaging" },
     { name = "ruamel-yaml" },
     { name = "stmdency" },
 ]
@@ -130,7 +129,6 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.28.0" },
     { name = "oss2", marker = "extra == 'all'", specifier = ">=2.19.0" },
     { name = "oss2", marker = "extra == 'oss'", specifier = ">=2.19.0" },
-    { name = "packaging", specifier = ">=26.0" },
     { name = "python-gitlab", marker = "extra == 'all'", specifier = ">=8.0.0" },
     { name = "python-gitlab", marker = "extra == 'gitlab'", specifier = ">=8.0.0" },
     { name = "ruamel-yaml", specifier = ">=0.18.0" },

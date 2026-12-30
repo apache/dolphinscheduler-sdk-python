@@ -15,7 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
-"""Init Models package, keeping object related to DolphinScheduler covert from Java Gateway Service."""
+"""Init Models package, keeping objects related to DolphinScheduler REST API."""
 
 from pydolphinscheduler.models.base import Base
 from pydolphinscheduler.models.base_side import BaseSide
