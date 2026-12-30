@@ -31,7 +31,6 @@ it will instantiate and run all the task it have.
 """
 
 import time
-from datetime import datetime, timedelta
 
 # [start tutorial]
 # [start package_import]
@@ -90,7 +89,7 @@ def depend_func():
 with Workflow(
     name="tutorial_decorator",
     schedule="0 0 0 * * ? *",
-    start_time=datetime.now() + timedelta(days=2),
+    start_time="2028-01-01",
 ) as workflow:
     # [end workflow_declare]
 

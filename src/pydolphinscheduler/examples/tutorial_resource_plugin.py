@@ -24,7 +24,6 @@ it will instantiate and run all the task it have.
 """
 
 import os
-from datetime import datetime, timedelta
 from pathlib import Path
 
 # [start tutorial_resource_plugin]
@@ -42,7 +41,7 @@ from pydolphinscheduler.tasks.shell import Shell
 with Workflow(
     name="tutorial_resource_plugin",
     schedule="0 0 0 * * ? *",
-    start_time=datetime.now() + timedelta(days=2),
+    start_time="2028-01-01",
     resource_plugin=Local("/tmp"),
 ) as workflow:
     # [end workflow_declare]
