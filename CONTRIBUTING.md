@@ -60,8 +60,8 @@ markers to trigger additional CI steps when needed:
 * `[full-ci]`: Add `[full-ci]` to your **pull request title** to run the full `pytest` matrix across all supported
   Python versions (`3.10`–`3.14`) and operating systems (`ubuntu-latest`, `macOS-latest`, `windows-latest`).
   (`push` to `main` and daily `schedule` builds always run the full matrix automatically.)
-* `[run-it]`: By default, integration tests are skipped in pull requests. Add `[run-it]` to your **pull request title**,
-  **pull request description**, or **latest Git commit message** (for `main` pushes) to run `integrate-test`.
+* `[run-it]`: By default, integration tests are skipped in pull requests. Add `[run-it]` to your **pull request title**
+  or **latest Git commit message** (for `main` pushes) to run `integrate-test`.
   This is useful when changing API client / server interaction logic against `apache/dolphinscheduler`.
 * **Trigger all CI steps**: Include both `[full-ci]` and `[run-it]` in your pull request title (e.g., `feat: ... [full-ci][run-it]`).
 
