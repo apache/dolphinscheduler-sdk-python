@@ -21,8 +21,6 @@ from __future__ import annotations
 
 from urllib.parse import urljoin, urlparse
 
-import oss2
-
 from pydolphinscheduler.constants import Symbol
 from pydolphinscheduler.core.resource_plugin import ResourcePlugin
 from pydolphinscheduler.resources_plugin.base.bucket import Bucket, OSSFileInfo
@@ -68,6 +66,13 @@ class OSS(ResourcePlugin, Bucket):
 
         The address of the file is the prefix of the resource plugin plus the parameter suf.
         """
+        try:
+            import oss2
+        except ImportError as ex:
+            raise ImportError(
+                "The OSS resource plugin requires 'oss2'. "
+                "Install it with: pip install 'apache-dolphinscheduler[oss]'"
+            ) from ex
         path = urljoin(self.prefix, suf)
         self.get_bucket_file_info(path)
         auth = oss2.Auth(self.access_key_id, self.access_key_secret)

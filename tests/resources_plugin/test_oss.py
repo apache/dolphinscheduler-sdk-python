@@ -17,6 +17,9 @@
 
 """Test oss resource plugin."""
 
+import builtins
+from unittest.mock import patch
+
 import pytest
 
 from pydolphinscheduler.resources_plugin.oss import OSS
@@ -48,6 +51,21 @@ def test_oss_get_bucket_file_info(attr, expected):
     oss = OSS(prefix="prefix")
     oss.get_bucket_file_info(attr)
     assert expected == oss._bucket_file_info.__dict__
+
+
+def test_oss_missing_dependency():
+    """Test ImportError with install hint when oss2 is not installed."""
+    orig_import = builtins.__import__
+
+    def mock_import(name, *args, **kwargs):
+        if name == "oss2":
+            raise ImportError("No module named 'oss2'")
+        return orig_import(name, *args, **kwargs)
+
+    oss = OSS(prefix="https://ospp-ds-public.oss-cn-hangzhou.aliyuncs.com/")
+    with patch("builtins.__import__", side_effect=mock_import):
+        with pytest.raises(ImportError, match="apache-dolphinscheduler\\[oss\\]"):
+            oss.read_file("a.sh")
 
 
 @pytest.mark.skip(reason="This test requires OSS services")

@@ -21,8 +21,7 @@ from __future__ import annotations
 
 from urllib.parse import urljoin, urlparse
 
-import gitlab
-import requests
+import httpx
 
 from pydolphinscheduler.constants import Symbol
 from pydolphinscheduler.core.resource_plugin import ResourcePlugin
@@ -70,6 +69,13 @@ class GitLab(ResourcePlugin, Git):
 
     def authentication(self):
         """Gitlab authentication."""
+        try:
+            import gitlab
+        except ImportError as ex:
+            raise ImportError(
+                "The GitLab resource plugin requires 'python-gitlab'. "
+                "Install it with: pip install 'apache-dolphinscheduler[gitlab]'"
+            ) from ex
         host = self._git_file_info.host
         if self.private_token is not None:
             return gitlab.Gitlab(host, private_token=self.private_token)
@@ -88,7 +94,7 @@ class GitLab(ResourcePlugin, Git):
             "password": self.password,
         }
         host = self._git_file_info.host
-        resp = requests.post(f"{host}/oauth/token", data=data)
+        resp = httpx.post(f"{host}/oauth/token", data=data)
         oauth_token = resp.json()["access_token"]
         return oauth_token
 
