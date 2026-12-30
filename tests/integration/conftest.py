@@ -42,16 +42,19 @@ def docker_setup_teardown():
         yield True
     else:
         image = os.environ.get("DS_DOCKER_IMAGE", "apache/dolphinscheduler-standalone-server:dev")
+        ds_version = os.environ.get("DS_VERSION", "")
+        env = {
+            "MASTER_SERVER_LOAD_PROTECTION_ENABLED": "false",
+            "WORKER_SERVER_LOAD_PROTECTION_ENABLED": "false",
+        }
+        # DS <= 3.1 defaults resource.storage.type to NONE; enable local FS so resource tests run.
+        if ds_version.startswith(("3.0", "3.1")) or image.endswith((":3.0.6", ":3.1.9")):
+            env["RESOURCE_STORAGE_TYPE"] = "HDFS"
+            env["FS_DEFAULT_FS"] = "file:///"
         docker_wrapper = DockerWrapper(
             image=image,
             container_name="ci-dolphinscheduler-standalone-server",
-            environment={
-                "MASTER_SERVER_LOAD_PROTECTION_ENABLED": "false",
-                "WORKER_SERVER_LOAD_PROTECTION_ENABLED": "false",
-                # DS <= 3.1 defaults resource.storage.type to NONE; enable local FS so resource tests run.
-                "RESOURCE_STORAGE_TYPE": "HDFS",
-                "FS_DEFAULT_FS": "file:///",
-            },
+            environment=env,
         )
         if not docker_wrapper.images_exists:
             docker_wrapper._client.images.pull(image)

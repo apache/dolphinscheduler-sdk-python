@@ -64,12 +64,17 @@ class TenantAPI:
         tenant_id: int,
         tenant_code: str,
         description: str | None = None,
+        queue_id: int = 1,
     ) -> Any:
         """Update a tenant by ID."""
         return self.client.request(
             "PUT",
             f"/tenants/{tenant_id}",
-            data={"tenantCode": tenant_code, "description": description or ""},
+            data={
+                "tenantCode": tenant_code,
+                "queueId": queue_id,
+                "description": description or "",
+            },
         )
 
     def delete(self, tenant_id: int) -> Any:

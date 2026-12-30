@@ -353,3 +353,25 @@ def test_resource_api_ds_3_2_compat():
     body_32 = put_32.calls[0].request.content.decode()
     assert "tenantCode=my_tenant" in body_32
     assert "fullName=%2Fa.py" in body_32
+
+
+@respx.mock
+def test_project_and_tenant_compat_for_3_0():
+    """Test ProjectAPI.create ignores SPA HTML 200, and update APIs send userName/queueId."""
+    respx.post(f"{BASE_URL}/projects").mock(return_value=_ok({"code": 10, "name": "p"}))
+    respx.put(f"{BASE_URL}/projects/10/resource-authorizations/WORKER_GROUP").mock(
+        return_value=httpx.Response(200, text="<!doctype html><html></html>")
+    )
+    respx.put(f"{BASE_URL}/projects/10/resource-authorizations/TENANT").mock(
+        return_value=httpx.Response(200, text="<!doctype html><html></html>")
+    )
+    proj_put = respx.put(f"{BASE_URL}/projects/10").mock(return_value=_ok(True))
+    ten_put = respx.put(f"{BASE_URL}/tenants/2").mock(return_value=_ok(True))
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.0.6") as client:
+        assert client.projects.create("p")["code"] == 10
+        assert client.projects.update(10, "p", "desc") is True
+        assert client.tenants.update(2, "t1", "desc") is True
+
+    assert "userName=admin" in proj_put.calls[0].request.content.decode()
+    assert "queueId=1" in ten_put.calls[0].request.content.decode()

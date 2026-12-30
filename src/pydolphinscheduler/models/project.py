@@ -72,7 +72,7 @@ class Project(BaseSide):
         description=None,
     ) -> None:
         """Update Project."""
-        self._api().update(project_code, project_name, description)
+        self._api().update(project_code, project_name, description, user_name=user)
         self.name = project_name
         self.description = description
 

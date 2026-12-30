@@ -221,7 +221,7 @@ class DolphinClient:
             product_info = self.request("GET", "/ui-plugins/query-product-info")
         except PyDSAuthException:
             raise
-        except PyDSNotFoundException:
+        except (PyDSNotFoundException, PyDSApiException):
             pass
         else:
             if isinstance(product_info, dict) and product_info.get("version"):

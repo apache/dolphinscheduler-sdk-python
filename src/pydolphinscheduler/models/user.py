@@ -128,13 +128,16 @@ class User(BaseSide):
             phone=phone if phone is not None else self.phone,
             state=status if status is not None else self.status,
         )
-        self.user_id = user.get("id")
-        self.name = user.get("userName")
-        self.password = user.get("userPassword")
-        self.email = user.get("email")
-        self.phone = user.get("phone")
-        self.queue = user.get("queueName")
-        self.status = user.get("state")
+        if not isinstance(user, dict):
+            user = client.users.get_by_id(self.user_id)
+        if isinstance(user, dict):
+            self.user_id = user.get("id")
+            self.name = user.get("userName")
+            self.password = user.get("userPassword")
+            self.email = user.get("email")
+            self.phone = user.get("phone")
+            self.queue = user.get("queueName")
+            self.status = user.get("state")
 
     def delete(self) -> None:
         """Delete User."""

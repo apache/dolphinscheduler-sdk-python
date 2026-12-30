@@ -204,6 +204,19 @@ def test_auto_detect_ds_3_1_via_resources_200():
 
 
 @respx.mock
+def test_auto_detect_falls_back_when_product_info_returns_api_error():
+    """Test auto dialect falls back when /ui-plugins/query-product-info hits /{id} and returns 200 error."""
+    respx.get(f"{BASE_URL}/ui-plugins/query-product-info").mock(
+        return_value=httpx.Response(200, json={"code": 10000, "msg": "query plugins error"})
+    )
+    respx.get(f"{BASE_URL}/resources/list").mock(
+        return_value=httpx.Response(400, json={"code": 10000, "msg": "Required parameter 'fullName'"})
+    )
+    with DolphinClient(url=BASE_URL, token="tok", dialect="auto") as client:
+        assert client.ensure_dialect() == DS_3_2
+
+
+@respx.mock
 def test_explicit_dialect_skips_probe():
     """Test explicit DS version skips /ui-plugins/query-product-info probing."""
     info_route = respx.get(f"{BASE_URL}/ui-plugins/query-product-info").mock(
