@@ -146,6 +146,8 @@ def test_tenant_and_user_api():
 def test_workflow_api_create_update_schedule_and_exec():
     """Test WorkflowAPI full lifecycle."""
     respx.get(f"{BASE_URL}/projects").mock(return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]}))
+    respx.get(f"{BASE_URL}/users/get-user-info").mock(return_value=_ok({"id": 1, "tenantId": 0}))
+    respx.get(f"{BASE_URL}/tenants/list").mock(return_value=_ok([{"id": 2, "tenantCode": "t1"}]))
     respx.get(f"{BASE_URL}/projects/10/task-definition/gen-task-codes").mock(return_value=_ok([1001]))
     # 1) get_code_and_version (workflow not exist), 2) create, 3) update, 4) exec, 5) info, 6) dep
     respx.get(f"{BASE_URL}/projects/10/workflow-definition/query-by-name").mock(
@@ -265,6 +267,8 @@ def test_workflow_api_create_update_schedule_and_exec():
 def test_workflow_api_ds_3_1_sends_tenant_code():
     """Test DS <= 3.1 dialect sends required tenantCode on workflow create/update."""
     respx.get(f"{BASE_URL}/projects").mock(return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]}))
+    respx.get(f"{BASE_URL}/users/get-user-info").mock(return_value=_ok({"id": 1, "tenantId": 0}))
+    respx.get(f"{BASE_URL}/tenants/list").mock(return_value=_ok([{"id": 2, "tenantCode": "t1"}]))
     respx.get(f"{BASE_URL}/projects/10/process-definition/query-by-name").mock(
         side_effect=[
             httpx.Response(200, json={"code": 10001, "msg": "not exist"}),

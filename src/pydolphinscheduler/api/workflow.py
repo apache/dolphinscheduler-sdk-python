@@ -58,6 +58,29 @@ class WorkflowAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
+    def _resolve_legacy_tenant_code(self, tenant_code: str) -> str:
+        """Resolve a valid non-'default' tenantCode on DS <= 3.1 when 'default' is not bound."""
+        if tenant_code != "default":
+            return tenant_code
+        try:
+            current_user = self.client.users.get_current() or {}
+            user_tenant_id = current_user.get("tenantId") or 0
+            tenants = self.client.tenants.list_all()
+            if user_tenant_id > 0:
+                for t in tenants:
+                    if t.get("id") == user_tenant_id and t.get("tenantCode"):
+                        return str(t["tenantCode"])
+            for t in tenants:
+                code = t.get("tenantCode")
+                if code and code != "default":
+                    return str(code)
+            created = self.client.tenants.create("pydolphin", "default tenant for pydolphinscheduler")
+            if isinstance(created, dict) and created.get("tenantCode"):
+                return str(created["tenantCode"])
+            return "pydolphin"
+        except (PyDSAuthException, PyDSNotFoundException, PyDSApiException):
+            return tenant_code
+
     def get_by_name(self, project_code: int, name: str) -> dict[str, Any] | None:
         """Query workflow DagData by name, returning None if it does not exist."""
         try:
@@ -194,6 +217,10 @@ class WorkflowAPI:
         """Idempotently create or update a workflow definition and its schedule."""
         project = self.client.projects.get_or_create(project_name)
         project_code = project["code"]
+
+        dialect = self.client.ensure_dialect()
+        if dialect.workflow_requires_tenant:
+            tenant_code = self._resolve_legacy_tenant_code(tenant_code)
 
         exec_type = (execution_type or "PARALLEL").upper()
         target_release = _normalize_release_state(release_state)

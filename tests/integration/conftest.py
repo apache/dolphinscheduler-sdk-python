@@ -62,25 +62,18 @@ def docker_setup_teardown():
         ports = {"12345/tcp": 12345}
         container = docker_wrapper.run_until_log(log="Started ServerConnector", tty=True, ports=ports)
         assert container is not None
-        from pydolphinscheduler.client import DolphinClient
-
-        with DolphinClient() as client:
-            if client.tenants.get_by_code("default") is None:
-                try:
-                    client.tenants.create("default", "default tenant")
-                except Exception:
-                    pass
         yield
-        container_logs = container.logs().decode("utf-8", errors="replace")
-        error_lines = [
-            line
-            for line in container_logs.splitlines()
-            if any(k in line for k in ("ERROR", "Exception", "Caused by", "at org.apache.dolphinscheduler"))
-        ]
-        if error_lines:
-            sys.__stderr__.write("\n=== Container ERROR logs (last 80 lines) ===\n")
-            sys.__stderr__.write("\n".join(error_lines[-80:]) + "\n")
+        exec_res = container.exec_run(
+            "sh -c 'grep -h -A 5 -E \"ERROR|Exception\" /opt/dolphinscheduler/logs/*.log 2>/dev/null | tail -n 80'"
+        )
+        api_err = (
+            exec_res.output.decode("utf-8", errors="replace").strip() if exec_res and exec_res.output else ""
+        )
+        if api_err:
+            sys.__stderr__.write("\n=== Container /opt/dolphinscheduler/logs ERRORs ===\n")
+            sys.__stderr__.write(api_err + "\n")
             sys.__stderr__.flush()
+        container_logs = container.logs().decode("utf-8", errors="replace")
         logger.info(
             "Finished integration tests run, Container logs: %s",
             container_logs,
