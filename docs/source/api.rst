@@ -15,11 +15,15 @@
    specific language governing permissions and limitations
    under the License.
 
-API
-===
+API Reference
+=============
+
+Auto-generated API documentation for PyDolphinScheduler's public modules.
 
 Core
 ----
+
+Workflows, tasks, task relations, parameters, resources, and YAML workflow parsing.
 
 .. automodule:: pydolphinscheduler.core
   :inherited-members:
@@ -27,11 +31,15 @@ Core
 Client
 ------
 
+Unified HTTP transport (``DolphinClient``) and v3/v4 REST API dialect resolution.
+
 .. automodule:: pydolphinscheduler.client
   :inherited-members:
 
 Domain API
 ----------
+
+Typed REST API wrappers for projects, workflows, datasources, resources, environments, tenants, and users.
 
 .. automodule:: pydolphinscheduler.api
   :inherited-members:
@@ -39,11 +47,15 @@ Domain API
 Models
 ------
 
+Lightweight data models representing DolphinScheduler entities.
+
 .. automodule:: pydolphinscheduler.models
   :inherited-members:
 
 Tasks
 -----
+
+Built-in task plugin classes and the ``@task`` decorator.
 
 .. automodule:: pydolphinscheduler.tasks
   :inherited-members:
@@ -51,9 +63,13 @@ Tasks
 Constants
 ---------
 
+Enums and constants for task types, flags, priorities, and symbols.
+
 .. automodule:: pydolphinscheduler.constants
 
 Exceptions
 ----------
+
+Exception hierarchy raised by SDK configuration, parameter validation, and REST API calls.
 
 .. automodule:: pydolphinscheduler.exceptions

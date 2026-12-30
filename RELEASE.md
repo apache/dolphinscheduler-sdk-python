@@ -19,18 +19,16 @@ under the License.
 
 # Release
 
-**PyDolphinScheduler** office release is in [ASF Distribution Directory](#release-to-apache-distribution),
-but we also have a [PyPi](#release-to-pypi) repository for Python package distribution for convenience.
+The official **PyDolphinScheduler** release is published to the [ASF Distribution Directory](#release-to-apache-distribution),
+and we also publish Python packages to [PyPI](#release-to-pypi) for convenience.
 
 ## Prepare
 
-* Update supported DolphinScheduler versions in `docs/source/index.rst` if needed.
-* Cherry-pick some backward compatibility commit in [4.0.x](https://github.com/apache/dolphinscheduler-sdk-python/tree/4.0.x), the first
-  commit is 3a8a4e31
-* Revert commit Apache dolphinscheduler not release yet, see [this link](https://github.com/apache/dolphinscheduler-sdk-python/pulls?q=is%3Apr+is%3Aclosed+label%3Adep-main-repo)
-  add check whether apache/dolphinscheduler commit is released, for some commit not release should revert the change
-* Run all test locally, `uv run ruff format --check . && uv run ruff check . && uv run pytest --cov=pydolphinscheduler tests/ && uv run make -C docs html && skip_launch_docker=true uv run pytest tests/integration/`, after you start dolphinscheduler to
-  pass integration tests
+* Update the supported DolphinScheduler version table in `docs/source/index.rst` if needed.
+* Cherry-pick any required backward-compatibility commits into [4.0.x](https://github.com/apache/dolphinscheduler-sdk-python/tree/4.0.x) (starting from commit `3a8a4e31`).
+* Check for commits that depend on unreleased `apache/dolphinscheduler` changes (see [dep-main-repo PRs](https://github.com/apache/dolphinscheduler-sdk-python/pulls?q=is%3Apr+is%3Aclosed+label%3Adep-main-repo)) and revert any that have not yet been released.
+* Run all checks and integration tests locally against a running DolphinScheduler server:
+  `uv run ruff format --check . && uv run ruff check . && uv run pytest --cov=pydolphinscheduler tests/ && uv run make -C docs html && skip_launch_docker=true uv run pytest tests/integration/`.
 
 ## Build and Sign Package
 
@@ -200,28 +198,26 @@ Vote result should follow these:
     - Documents: https://dolphinscheduler.apache.org/python/$VERSION
     ```
 
-## Release to PyPi
+## Release to PyPI
 
-[PyPI](https://pypi.org), Python Package Index, is a repository of software for the Python programming language.
+[PyPI](https://pypi.org) (the Python Package Index) is the official package repository for Python.
 
-### Release to TestPyPi
+### Release to TestPyPI
 
-TestPyPi is a test environment of PyPi, you could release to it to test whether the package is work or not.
+TestPyPI is a staging environment for PyPI where you can verify the distribution before publishing.
 
-1. (Optional) Create an account in [TestPyPi](https://test.pypi.org/account/register/), only need for first release.
-2. Clean `dist` directory and build `rm -rf dist && uv build`.
-3. Upload to TestPyPi `uv publish --publish-url https://test.pypi.org/legacy/ dist/*`.
-4. Check the package in [TestPyPi](https://test.pypi.org/project/apache-dolphinscheduler/) and install it
-   by `python3 -m pip install --index-url https://test.pypi.org/simple/ --no-deps apache-dolphinscheduler` to
-   test whether it is work or not.
+1. (Optional) Create an account on [TestPyPI](https://test.pypi.org/account/register/) (first release only).
+2. Clean `dist/` and build: `rm -rf dist && uv build`.
+3. Upload to TestPyPI: `uv publish --publish-url https://test.pypi.org/legacy/ dist/*`.
+4. Verify the package on [TestPyPI](https://test.pypi.org/project/apache-dolphinscheduler/) and test installing it with:
+   `python3 -m pip install --index-url https://test.pypi.org/simple/ --no-deps apache-dolphinscheduler`.
 
-### Release to PyPi
+### Release to PyPI
 
-PyPi is the official repository of Python packages, it is highly recommended [releasing package to TestPyPi](#release-to-testpypi)
-first to test whether the package is correct.
+It is strongly recommended to [test on TestPyPI](#release-to-testpypi) before publishing to PyPI.
 
-1. (Optional) Create an account in [PyPI](https://pypi.org/account/register/), only need for first release.
-2. Clean `dist` directory and build `rm -rf dist && uv build`.
-3. Upload to PyPI `uv publish dist/*`.
-4. Check the package in [PyPi](https://pypi.org/project/apache-dolphinscheduler/) and install it
-   by `python3 -m pip install apache-dolphinscheduler` to install it.
+1. (Optional) Create an account on [PyPI](https://pypi.org/account/register/) (first release only).
+2. Clean `dist/` and build: `rm -rf dist && uv build`.
+3. Upload to PyPI: `uv publish dist/*`.
+4. Verify the package on [PyPI](https://pypi.org/project/apache-dolphinscheduler/) and test installing it with:
+   `python3 -m pip install apache-dolphinscheduler`.

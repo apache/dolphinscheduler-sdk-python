@@ -44,7 +44,7 @@ from pydolphinscheduler import __version__  # noqa
 # -- Project information -----------------------------------------------------
 
 project = "apache-dolphinscheduler"
-copyright = "2022, apache"
+copyright = "2022-2026, Apache Software Foundation"
 author = "Apache Software Foundation"
 
 # The full version, including alpha/beta/rc tags

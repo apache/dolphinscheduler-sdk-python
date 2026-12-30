@@ -29,76 +29,90 @@ under the License.
 [![CI](https://github.com/apache/dolphinscheduler-sdk-python/actions/workflows/ci.yaml/badge.svg)](https://github.com/apache/dolphinscheduler-sdk-python/actions/workflows/ci.yaml)
 [![Twitter Follow](https://img.shields.io/twitter/follow/dolphinschedule.svg?style=social&label=Follow)](https://twitter.com/dolphinschedule)
 
-**PyDolphinScheduler** is python API for [Apache DolphinScheduler](https://dolphinscheduler.apache.org),
-which allow you definition your workflow by python code, aka workflow-as-codes.
+**PyDolphinScheduler** is the official Python SDK for [Apache DolphinScheduler](https://dolphinscheduler.apache.org). It lets you define, schedule, and trigger workflows using Python code or declarative YAML (*workflow-as-code*), communicating directly with DolphinScheduler over its REST API.
+
+## Highlights
+
+- **Pythonic DAG API & `@task` Decorator**: Define workflows with context managers and `>>` / `<<` operators, or wrap plain Python functions with `@task`.
+- **Declarative YAML Workflows**: Author workflows in YAML with built-in macros (`$FILE`, `$WORKFLOW`, `$ENV`, `${CONFIG.*}`) and deploy via the CLI.
+- **Direct REST API Client**: Powered by `httpx` with automatic `v3` (3.2/3.3) and `v4` (3.4+/dev) API dialect detection—no JVM or Py4J required.
+- **21+ Built-in Task Types**: Shell, Python, SQL, Hive CLI, Spark, Flink, MapReduce, Kubernetes, HTTP, DataX, MLflow, Switch, Condition, SubWorkflow, and more.
+- **Pluggable Resource Backends**: Load scripts and SQL files from Local disk, GitHub, GitLab, Amazon S3, or Aliyun OSS.
+
+## Hello World
+
+```python
+from pydolphinscheduler.core.workflow import Workflow
+from pydolphinscheduler.tasks.shell import Shell
+
+with Workflow(name="hello_world", schedule="0 0 0 * * ? *", start_time="2026-01-01") as workflow:
+    extract = Shell(name="extract", command="echo 'Extracting data...'")
+    transform = Shell(name="transform", command="echo 'Transforming data...'")
+    extract >> transform
+    workflow.run()
+```
 
 ## Quick Start
 
-### Version Compatibility
+### Prerequisites
 
-At Nov 7, 2022 we seperated PyDolphinScheduler from DolphinScheduler, and the version of PyDolphinScheduler 4.0.0
-can match multiple versions of DolphinScheduler, for more details, please refer to [version](https://dolphinscheduler.apache.org/python/index.html#version)
+- Python `>= 3.10` (tested on `3.10`–`3.15`)
+- A running Apache DolphinScheduler server (`3.2+`), or Docker for local development
 
-### Installation
+### 1. Install
 
 ```shell
-# Install
+# Install core SDK
 python -m pip install apache-dolphinscheduler
 
-# Verify installation is successful, it will show the version of apache-dolphinscheduler, here we use 0.1.0 as example
+# Or with optional cloud resource plugin extras (s3, oss, gitlab, or all)
+python -m pip install "apache-dolphinscheduler[all]"
+
+# Verify installation
 pydolphinscheduler version
-# 0.1.0
 ```
 
-Here we show you how to install and run a simple example of PyDolphinScheduler
-
-### Start DolphinScheduler
-
-There are many ways to start DolphinScheduler, here we use docker to start and run it as a standalone server.
+### 2. Start DolphinScheduler (Local Docker)
 
 ```shell
-# Change the version of dolphinscheduler to the version you want to use, here we use dev as example
-DOLPHINSCHEDULER_VERSION=dev
-docker run --name dolphinscheduler-standalone-server -p 12345:12345 -d apache/dolphinscheduler-standalone-server:"${DOLPHINSCHEDULER_VERSION}"
+docker run --name dolphinscheduler-standalone-server \
+  -p 12345:12345 \
+  -d apache/dolphinscheduler-standalone-server:latest
 ```
 
-After the container is started, you can access the DolphinScheduler UI via http://localhost:12345/dolphinscheduler.
-For more way to start DolphinScheduler and the more detail about DolphinScheduler, please refer to
-[DolphinScheduler](https://dolphinscheduler.apache.org/#/en-us/docs/3.1.2/guide/start/quick-start)
+Once started, open the DolphinScheduler Web UI at `http://localhost:12345/dolphinscheduler`. For other installation methods, see the [DolphinScheduler Quick Start](https://dolphinscheduler.apache.org/en-us/docs/latest/user_doc/guide/installation/standalone.html).
 
-### Run a simple example
+### 3. Run an Example
 
-We have many examples in [examples](src/pydolphinscheduler/examples) directory, we here pick up a typical one
-to show how to run it.
+More runnable examples are available in [`src/pydolphinscheduler/examples`](src/pydolphinscheduler/examples).
 
 ```shell
-# Get the latest code of example from github 
-curl https://raw.githubusercontent.com/apache/dolphinscheduler-sdk-python/main/src/pydolphinscheduler/examples/tutorial.py -o ./tutorial.py
-
-# Change tenant to real exists tenant in the host your DolphinScheduler running, by any editor you like 
-
-# Run the example
-python ./tutorial.py
+curl -O https://raw.githubusercontent.com/apache/dolphinscheduler-sdk-python/main/src/pydolphinscheduler/examples/tutorial.py
+python tutorial.py
 ```
 
-> NOTICE: Since Apache DolphinScheduler's tenant is requests while running command, you have to change
-> tenant value in file tutorial.py. The default value is `tenant_exists`, change it to username exists your host.
+For production or remote servers, generate an Access Token in the DolphinScheduler Web UI (**Security -> Token manage**) and configure `PYDS_API_URL` and `PYDS_API_TOKEN`:
 
-After that, a new workflow will be created by PyDolphinScheduler, and you can see it in DolphinScheduler web
-UI's Project Management page. It will trigger the workflow automatically, so you can see the workflow running
-in DolphinScheduler web UI's Workflow Instance page too. For more detail about any function about DolphinScheduler
-Project Management, please refer to [DolphinScheduler Workflow](https://dolphinscheduler.apache.org/#/en-us/docs/3.1.2/guide/project/workflow-definition)
+```shell
+export PYDS_API_URL="http://<YOUR-API-SERVER-HOST>:12345/dolphinscheduler"
+export PYDS_API_TOKEN="<YOUR-ACCESS-TOKEN>"
+python tutorial.py
+```
+
+After running the script, open **Project -> Workflow -> Workflow Definition** in the Web UI to inspect the generated DAG and its execution under **Workflow Instance**.
+
+## Version Compatibility
+
+Since November 7, 2022, PyDolphinScheduler has been maintained in this dedicated repository with an independent release cycle. For details on version mapping and breaking changes, see the [Documentation](https://dolphinscheduler.apache.org/python/index.html#version-compatibility) and [UPDATING.md](./UPDATING.md).
 
 ## Documentation
 
-For full documentation visit [document](https://dolphinscheduler.apache.org/python/index.html). This
-documentation is generated from this repository so please raise issues or pull requests for any additions, corrections, or clarifications.
+Full documentation—including tutorials, architecture, task references, YAML workflows, and Py4J-to-REST migration—is available at [dolphinscheduler.apache.org/python](https://dolphinscheduler.apache.org/python/index.html). Documentation is built directly from [`docs/source`](./docs/source), so issues and pull requests are always welcome.
 
 ## Contributing
 
-If you would like to contribute, check out the [open issues on GitHub](https://github.com/apache/dolphinscheduler-sdk-python/issues).
-You can also see the guide to [contributing](./CONTRIBUTING.md).
+Check out [open issues on GitHub](https://github.com/apache/dolphinscheduler-sdk-python/issues) and read [CONTRIBUTING.md](./CONTRIBUTING.md) to set up your local development environment.
 
 ## Release
 
-Follow the [release](./RELEASE.md) guide to release a new version of PyDolphinScheduler.
+Maintainers can follow [RELEASE.md](./RELEASE.md) to prepare and publish a new release.

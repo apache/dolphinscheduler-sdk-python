@@ -19,8 +19,8 @@ under the License.
 
 # UPDATING
 
-Updating is try to document non-backward compatible updates which notice users the detail changes about pydolphinscheduler.
-It started after version 2.0.5 released
+This document records non-backward-compatible changes in **PyDolphinScheduler** to help users
+upgrade safely. It covers releases starting after version 2.0.5.
 
 ## Main
 
