@@ -19,7 +19,6 @@
 
 from __future__ import annotations
 
-from pydolphinscheduler import configuration
 from pydolphinscheduler.client import DolphinClient, get_default_client
 from pydolphinscheduler.models import BaseSide, Tenant
 
@@ -40,12 +39,12 @@ class User(BaseSide):
     def __init__(
         self,
         name: str,
-        password: str | None = configuration.USER_PASSWORD,
-        email: str | None = configuration.USER_EMAIL,
-        phone: str | None = configuration.USER_PHONE,
-        tenant: str | None = configuration.USER_TENANT,
-        queue: str | None = configuration.WORKFLOW_QUEUE,
-        status: int | None = configuration.USER_STATE,
+        password: str | None = None,
+        email: str | None = None,
+        phone: str | None = None,
+        tenant: str | None = None,
+        queue: str | None = None,
+        status: int = 1,
         client: DolphinClient | None = None,
     ):
         super().__init__(name)

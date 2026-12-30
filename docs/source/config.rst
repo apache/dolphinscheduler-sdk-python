@@ -49,12 +49,12 @@ how to change them by Bash.
    # Modify DolphinScheduler REST API URL
    export PYDS_API_URL="http://192.168.1.1:12345/dolphinscheduler"
 
-   # Modify Workflow Default User
-   export PYDS_WORKFLOW_USER="custom-user"
+   # Modify Workflow Default Project
+   export PYDS_WORKFLOW_PROJECT="custom-project"
 
-After executing the commands above, both ``PYDS_API_URL`` and ``PYDS_WORKFLOW_USER`` will be changed.
-The next time you execute and submit your workflow, it will submit to host `192.168.1.1`, and with workflow's user
-named `custom-user`.
+After executing the commands above, both ``PYDS_API_URL`` and ``PYDS_WORKFLOW_PROJECT`` will be changed.
+The next time you execute and submit your workflow, it will submit to host `192.168.1.1`, and with workflow's project
+named `custom-project`.
 
 By Python OS Module
 ^^^^^^^^^^^^^^^^^^^
@@ -70,8 +70,8 @@ method next to ``os.environ`` statement.
    # Modify DolphinScheduler REST API URL
    os.environ["PYDS_API_URL"] = "http://192.168.1.1:12345/dolphinscheduler"
 
-   # Modify Workflow Default User
-   os.environ["PYDS_WORKFLOW_USER"] = "custom-user"
+   # Modify Workflow Default Project
+   os.environ["PYDS_WORKFLOW_PROJECT"] = "custom-project"
 
 All Configurations in Environment Variables
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -95,23 +95,9 @@ All environment variables as below, and you could modify their value via `Bash <
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
 |                  | ``PYDS_API_DIALECT``               | API dialect: ``auto``, ``v4`` (3.4+/dev), or ``v3`` (3.2/3.3).                                                      |
 +------------------+------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_USER_NAME``                 | Default user name, will use when user's ``name`` when does not specify.                                             |
-+                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_USER_PASSWORD``             | Default user password, will use when user's ``password`` when does not specify.                                     |
-+                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|   Default User   | ``PYDS_USER_EMAIL``                | Default user email, will use when user's ``email`` when does not specify.                                           |
-+                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_USER_PHONE``                | Default user phone, will use when user's ``phone`` when does not specify.                                           |
-+                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_USER_STATE``                | Default user state, will use when user's ``state`` when does not specify.                                           |
-+------------------+------------------------------------+---------------------------------------------------------------------------------------------------------------------+
 |                  | ``PYDS_WORKFLOW_PROJECT``          | Default workflow project name, will use its value when workflow does not specify the attribute ``project``.         |
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-| Default Workflow | ``PYDS_WORKFLOW_USER``             | Default workflow user, will use its value when workflow does not specify the attribute ``user``.                    |
-+                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_WORKFLOW_QUEUE``            | Default workflow queue, will use its value when workflow does not specify the attribute ``queue``.                  |
-+                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
-|                  | ``PYDS_WORKFLOW_WORKER_GROUP``     | Default workflow worker group, will use its value when workflow does not specify the attribute ``worker_group``.    |
+| Default Workflow | ``PYDS_WORKFLOW_WORKER_GROUP``     | Default workflow worker group, will use its value when workflow does not specify the attribute ``worker_group``.    |
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+
 |                  | ``PYDS_WORKFLOW_RELEASE_STATE``    | Default workflow release state, will use its value when workflow does not specify the attribute ``release_state``.  |
 +                  +------------------------------------+---------------------------------------------------------------------------------------------------------------------+

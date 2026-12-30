@@ -133,7 +133,7 @@ class Workflow(Base):
         start_time: str | datetime | None = None,
         end_time: str | datetime | None = None,
         timezone: str | None = configuration.WORKFLOW_TIME_ZONE,
-        user: str | None = configuration.WORKFLOW_USER,
+        user: str | None = configuration.API_USERNAME,
         project: str | None = configuration.WORKFLOW_PROJECT,
         worker_group: str | None = configuration.WORKFLOW_WORKER_GROUP,
         warning_type: str | None = configuration.WORKFLOW_WARNING_TYPE,

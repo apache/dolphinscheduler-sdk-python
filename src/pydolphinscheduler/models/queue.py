@@ -19,7 +19,6 @@
 
 from __future__ import annotations
 
-from pydolphinscheduler import configuration
 from pydolphinscheduler.models import BaseSide
 
 
@@ -28,7 +27,7 @@ class Queue(BaseSide):
 
     def __init__(
         self,
-        name: str = configuration.WORKFLOW_QUEUE,
+        name: str = "default",
         description: str | None = "",
     ):
         super().__init__(name, description)

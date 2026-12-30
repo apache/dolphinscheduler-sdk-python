@@ -36,30 +36,19 @@ api:
   # API dialect: auto, v4 (3.4+/dev), or v3 (3.2/3.3)
   dialect: auto
 
-# Setting about dolphinscheduler default value, will use the value set below if property do not set, which
-# including ``user``, ``workflow`` 
+# Setting about dolphinscheduler default value, will use the value set below if property do not set
 default:
-  # Default value for dolphinscheduler's user object
-  user:
-    name: userPythonGateway
-    password: userPythonGateway
-    email: userPythonGateway@dolphinscheduler.com
-    tenant: tenant_pydolphin
-    phone: 11111111111
-    state: 1
   # Default value for dolphinscheduler's workflow object
   workflow:
     project: project-pydolphin
-    user: userPythonGateway
-    queue: queuePythonGateway
     worker_group: default
     # Release state of workflow, default value is ``online`` which mean setting workflow online when it submits
-    # to Java gateway, if you want to set workflow offline set its value to ``offline``
+    # to DolphinScheduler REST API, if you want to set workflow offline set its value to ``offline``
     release_state: online
     time_zone: Asia/Shanghai
     # Warning type of the workflow, default value is ``NONE`` mean do not warn user in any cases of workflow state,
     # change to ``FAILURE`` if you want to warn users when workflow failed. All available enum value are
-    # ``NONE``, ``SUCCESS``, ``FAILURE``, ``ALL`` 
+    # ``NONE``, ``SUCCESS``, ``FAILURE``, ``ALL``
     warning_type: NONE
     # Default execution type about how to run multiple workflow instances, default value is ``parallel`` which
     # mean run all workflow instances parallel and the other value is ``SERIAL_WAIT``, ``SERIAL_DISCARD``, ``SERIAL_PRIORITY``
