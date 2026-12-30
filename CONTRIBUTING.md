@@ -54,11 +54,11 @@ in our documentation.
 We use [GitHub Actions][github-actions] to run CI automatically when you push code to GitHub.
 To keep PR feedback fast on Apache Software Foundation (ASF) shared runners—where `macOS-latest` / `windows-latest`
 queues and multi-stage `needs:` chains previously caused runs to wait ~50 minutes—PRs run a streamlined workflow by
-default (1 `checks` job + 1 `ubuntu-latest` `pytest` job testing Python `3.10` and `3.13`). You can use the following
+default (1 `checks` job + 1 `ubuntu-latest` `pytest` job testing Python `3.10` and `3.15`). You can use the following
 markers to trigger additional CI steps when needed:
 
 * `[full-ci]`: Add `[full-ci]` to your **pull request title** to run the full `pytest` matrix across all supported
-  Python versions (`3.10`–`3.14`) and operating systems (`ubuntu-latest`, `macOS-latest`, `windows-latest`).
+  Python versions (`3.10`–`3.15`) and operating systems (`ubuntu-latest`, `macOS-latest`, `windows-latest`).
   (`push` to `main` and daily `schedule` builds always run the full matrix automatically.)
 * `[run-it]`: By default, integration tests are skipped in pull requests. Add `[run-it]` to your **pull request title**
   or **latest Git commit message** (for `main` pushes) to run `integrate-test`.
@@ -86,9 +86,9 @@ run tests. And it is scattered commands to reproduce each step of the integratio
 
 ### With GitHub Action
 
-GitHub Actions tests `pydolphinscheduler` across Python versions `3.10|3.11|3.12|3.13|3.14` and operating systems
+GitHub Actions tests `pydolphinscheduler` across Python versions `3.10|3.11|3.12|3.13|3.14|3.15` and operating systems
 `linux|macOS|windows`. On `pull_request` events, CI runs a fast-path subset (`checks` + `ubuntu-latest` Python `3.10`
-and `3.13`) by default to avoid long ASF shared-runner queues; the full matrix runs automatically on `main` pushes,
+and `3.15`) by default to avoid long ASF shared-runner queues; the full matrix runs automatically on `main` pushes,
 daily `schedule` builds, or when `[full-ci]` is included in the PR title (see
 [Syntax To Trigger Specific CI During Pull Request](#syntax-to-trigger-specific-ci-during-pull-request)).
 
@@ -198,7 +198,7 @@ make clean && make html
 ## Unit Test
 
 pydolphinscheduler using [pytest][pytest] to test our codebase. GitHub Action will run our test when you create
-pull request or commit to dev branch, with python version `3.10|3.11|3.12|3.13|3.14` and operating system `linux|macOS|windows`.
+pull request or commit to dev branch, with python version `3.10|3.11|3.12|3.13|3.14|3.15` and operating system `linux|macOS|windows`.
 
 ### Unit Test Using uv
 
