@@ -50,8 +50,5 @@ ENV_PYDS_HOME = "PYDS_HOME"
 # test failed.
 DEV_MODE = str(os.environ.get("PY_DOLPHINSCHEDULER_DEV_MODE", False)).strip().lower() in {"true", "t", "1"}
 
-# default token
-TOKEN = "jwUDzpLsNKEFER4*a8gruBH_GsAurNxU7A@Xc"
-
 UNIT_TEST_USER_NAME = "unittest_user"
 UNIT_TEST_TENANT = "unittest_tenant"

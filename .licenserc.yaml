@@ -29,7 +29,6 @@ header:
     - '**/.gitkeep'
     - '.gitignore'
     - 'uv.lock'
-    - 'src/pydolphinscheduler/version_ext'
     - 'src/pydolphinscheduler/examples/ext/example.sql'
 
   comment: on-failure

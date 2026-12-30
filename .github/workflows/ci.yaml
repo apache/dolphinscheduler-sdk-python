@@ -30,7 +30,6 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-# We have to update setuptools wheel to package with package_data, LICENSE, NOTICE
 env:
   CODECOV_TOKEN: 7b597b03-7c9f-4175-b3ac-e74034ea87a6
 

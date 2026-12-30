@@ -152,12 +152,9 @@ target-version = "py310"
 line-length = 110
 exclude = [
     "__pycache__",
-    ".egg-info",
-    ".eggs",
     ".git",
     ".pytest_cache",
     ".ruff_cache",
-    ".tox",
     ".venv",
     "build",
     "dist",

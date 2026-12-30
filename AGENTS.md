@@ -35,7 +35,7 @@ PyDolphinScheduler is the official Python SDK for [Apache DolphinScheduler](http
 
 - **Python**: `>= 3.10` (CI tests `3.10`–`3.15` across Linux, macOS, and Windows).
 - **HTTP & Serialization**: `httpx>=0.28.0`, `ruamel.yaml>=0.18.0`, `stmdency>=0.0.5`.
-- **CLI & Packaging**: `click>=8.1.0`, `uv_build`, `packaging>=26.0`.
+- **CLI & Packaging**: `click>=8.1.0`, `uv_build`.
 - **Storage / Resource Plugins (Optional Extras)**: `boto3>=1.40.0` (`s3`), `oss2>=2.19.0` (`oss`), `python-gitlab>=8.0.0` (`gitlab`).
 - **Testing & Quality**: `pytest`, `pytest-cov`, `respx` (HTTP mocking), `freezegun`, `coverage` (minimum 90% required), `ruff`, `sphinx`, managed via `uv` and `pyproject.toml`.
 
