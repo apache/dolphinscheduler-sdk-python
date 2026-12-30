@@ -64,13 +64,13 @@ def docker_setup_teardown():
         assert container is not None
         yield
         exec_res = container.exec_run(
-            "sh -c 'grep -h -A 5 -E \"ERROR|Exception\" /opt/dolphinscheduler/logs/*.log 2>/dev/null | tail -n 80'"
+            'sh -c \'grep -h -A 8 -E "ERROR|Exception" $(find /opt/dolphinscheduler -name "*.log" 2>/dev/null) 2>/dev/null | tail -n 100\''
         )
         api_err = (
             exec_res.output.decode("utf-8", errors="replace").strip() if exec_res and exec_res.output else ""
         )
         if api_err:
-            sys.__stderr__.write("\n=== Container /opt/dolphinscheduler/logs ERRORs ===\n")
+            sys.__stderr__.write("\n=== Container log ERRORs ===\n")
             sys.__stderr__.write(api_err + "\n")
             sys.__stderr__.flush()
         container_logs = container.logs().decode("utf-8", errors="replace")

@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+from logging import getLogger
 from typing import TYPE_CHECKING, Any
 
 from pydolphinscheduler.exceptions import (
@@ -29,6 +30,8 @@ from pydolphinscheduler.exceptions import (
 
 if TYPE_CHECKING:
     from pydolphinscheduler.client.http import DolphinClient
+
+logger = getLogger(__name__)
 
 
 def _normalize_release_state(release_state: int | str | None) -> str:
@@ -94,7 +97,10 @@ class WorkflowAPI:
             )
         except PyDSAuthException:
             raise
-        except (PyDSNotFoundException, PyDSApiException):
+        except PyDSNotFoundException:
+            return None
+        except PyDSApiException as exc:
+            logger.warning("get_by_name(%s, %s) returned API error: %s", project_code, name, exc)
             return None
 
     def gen_task_codes(self, project_code: int, gen_num: int = 1) -> list[int]:
