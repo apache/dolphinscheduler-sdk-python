@@ -22,7 +22,7 @@ from __future__ import annotations
 import base64
 from urllib.parse import urljoin
 
-import requests
+import httpx
 
 from pydolphinscheduler.constants import Symbol
 from pydolphinscheduler.core.resource_plugin import ResourcePlugin
@@ -93,12 +93,12 @@ class GitHub(ResourcePlugin, Git):
         if self.access_token is not None:
             headers.setdefault("Authorization", f"Bearer {self.access_token}")
         self.get_git_file_info(path)
-        response = requests.get(
+        response = httpx.get(
+            self.get_req_url(),
             headers=headers,
-            url=self.get_req_url(),
             params={"ref": self._git_file_info.branch},
         )
-        if response.status_code == requests.codes.ok:
+        if response.status_code == httpx.codes.OK:
             json_response = response.json()
             content = base64.b64decode(json_response["content"])
             return content.decode("utf-8")

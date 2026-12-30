@@ -55,14 +55,21 @@ classifiers = [
     "Topic :: Software Development :: User Interfaces",
 ]
 dependencies = [
-    "boto3>=1.40.0",
-    "oss2>=2.19.0",
-    "python-gitlab>=8.0.0",
     "click>=8.1.0",
     "httpx>=0.28.0",
     "ruamel.yaml>=0.18.0",
     "stmdency>=0.0.5",
     "packaging>=26.0",
+]
+
+[project.optional-dependencies]
+s3 = ["boto3>=1.40.0"]
+oss = ["oss2>=2.19.0"]
+gitlab = ["python-gitlab>=8.0.0"]
+all = [
+    "boto3>=1.40.0",
+    "oss2>=2.19.0",
+    "python-gitlab>=8.0.0",
 ]
 
 [project.urls]

@@ -17,6 +17,9 @@
 
 """Test oss resource plugin."""
 
+import builtins
+from unittest.mock import patch
+
 import pytest
 
 from pydolphinscheduler.resources_plugin import S3
@@ -46,6 +49,21 @@ def test_s3_get_bucket_file_info(attr, expected):
     s3 = S3(prefix="prefix")
     s3.get_bucket_file_info(attr)
     assert expected == s3._bucket_file_info.__dict__
+
+
+def test_s3_missing_dependency():
+    """Test ImportError with install hint when boto3 is not installed."""
+    orig_import = builtins.__import__
+
+    def mock_import(name, *args, **kwargs):
+        if name == "boto3":
+            raise ImportError("No module named 'boto3'")
+        return orig_import(name, *args, **kwargs)
+
+    s3 = S3(prefix="https://ds-resource-plugin-public.s3.amazonaws.com/")
+    with patch("builtins.__import__", side_effect=mock_import):
+        with pytest.raises(ImportError, match="apache-dolphinscheduler\\[s3\\]"):
+            s3.read_file("a.sh")
 
 
 @pytest.mark.skip(reason="This test requires s3 services")

@@ -28,6 +28,7 @@ It started after version 2.0.5 released
   * Removed `py4j` dependency, `pydolphinscheduler.java_gateway`, and `pydolphinscheduler.models.meta.ModelMeta`.
   * Replaced `java_gateway.*` configuration keys and `PYDS_JAVA_GATEWAY_*` environment variables with `api.*` (`url`, `token`, `username`, `password`, `timeout`, `verify_ssl`, `dialect`) and `PYDS_API_*`.
   * `Workflow.submit()` no longer implicitly creates `User` or `Tenant` records; authenticate using an Access Token (`PYDS_API_TOKEN`) or username/password (`PYDS_API_USERNAME` / `PYDS_API_PASSWORD`).
+* Made cloud resource plugin dependencies (`boto3`, `oss2`, `python-gitlab`) optional extras (`s3`, `oss`, `gitlab`, `all`) in `pyproject.toml`, and replaced `requests` usage in `GitHub` / `GitLab` resource plugins with `httpx`.
 * Remove attribute tenant from pydolphinscheduler.core.workflow.workflow ([#54](https://github.com/apache/dolphinscheduler-sdk-python/pull/54))
   and please change tenant name in ``config.yaml`` in ``PYDS_HOME``
 * Drop support of python3.6 and python3.7 ([#126](https://github.com/apache/dolphinscheduler-sdk-python/pull/126))

@@ -20,6 +20,12 @@ S3
 
 `S3` is a Amazon S3 resource plugin for pydolphinscheduler.
 
+To use this plugin, install the optional ``s3`` extra:
+
+.. code-block:: bash
+
+   pip install "apache-dolphinscheduler[s3]"
+
 When using a Amazon S3 resource plugin, you only need to add the `resource_plugin` parameter in the task subclass or workflow definition,
 such as `resource_plugin=S3(prefix="xxx")`, if the file is publicly readable.
 

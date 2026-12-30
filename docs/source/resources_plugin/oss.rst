@@ -20,6 +20,12 @@ OSS
 
 `OSS` is a Aliyun OSS resource plugin for pydolphinscheduler.
 
+To use this plugin, install the optional ``oss`` extra:
+
+.. code-block:: bash
+
+   pip install "apache-dolphinscheduler[oss]"
+
 When using a OSS resource plugin, you only need to add the `resource_plugin` parameter in the task subclass or workflow definition,
 such as `resource_plugin=OSS(prefix="xxx")`, if the file is publicly readable.
 

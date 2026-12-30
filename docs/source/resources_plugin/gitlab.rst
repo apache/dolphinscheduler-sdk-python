@@ -20,6 +20,12 @@ GitLab
 
 `GitLab` is a gitlab resource plugin for pydolphinscheduler.
 
+To use this plugin, install the optional ``gitlab`` extra:
+
+.. code-block:: bash
+
+   pip install "apache-dolphinscheduler[gitlab]"
+
 When using a gitlab resource plugin, you only need to add the `resource_plugin` parameter in the task subclass or workflow definition,
 such as `resource_plugin=GitLab(prefix="xxx")`, if it is a public repository.
 

@@ -17,6 +17,9 @@
 
 """Test github resource plugin."""
 
+import builtins
+from unittest.mock import patch
+
 import pytest
 
 from pydolphinscheduler.resources_plugin.gitlab import GitLab
@@ -52,6 +55,22 @@ def test_gitlab_get_git_file_info(attr, expected):
     gitlab = GitLab(prefix="prefix")
     gitlab.get_git_file_info(attr)
     assert expected == gitlab._git_file_info.__dict__
+
+
+def test_gitlab_missing_dependency():
+    """Test ImportError with install hint when python-gitlab is not installed."""
+    orig_import = builtins.__import__
+
+    def mock_import(name, *args, **kwargs):
+        if name == "gitlab":
+            raise ImportError("No module named 'gitlab'")
+        return orig_import(name, *args, **kwargs)
+
+    gl = GitLab(prefix="https://gitlab.com/pydolphinscheduler/ds-gitlab/-/blob/main/")
+    gl.get_git_file_info("https://gitlab.com/pydolphinscheduler/ds-gitlab/-/blob/main/union.sh")
+    with patch("builtins.__import__", side_effect=mock_import):
+        with pytest.raises(ImportError, match="apache-dolphinscheduler\\[gitlab\\]"):
+            gl.authentication()
 
 
 @pytest.mark.skip(reason="This test needs gitlab service")
