@@ -135,9 +135,21 @@ jobs:
 
   # Evaluate [run-it] directly in `if:` instead of using a separate `commit-msg` job to avoid an extra runner queue cycle.
   integrate-test:
+    name: integrate-test (DS ${{ matrix.ds-version }})
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'schedule' || contains(github.event.head_commit.message, '[run-it]') || contains(github.event.pull_request.title, '[run-it]') }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Cover the latest patch release of every 3.x minor line plus `dev`.
+        # Note: `apache/dolphinscheduler-standalone-server` images on Docker Hub start at `3.0.0-alpha`
+        # (there are no official standalone-server Docker images for 2.0.x), so `3.0.6` is the earliest
+        # runnable standalone image in CI; 2.0.x shares the same `DS_3_1` dialect and is covered by unit tests.
+        ds-version: ['3.0.6', '3.1.9', '3.2.2', '3.3.2', '3.4.3', 'dev']
+    # On PR [run-it] runs, keep all 5 released versions strictly required while treating `dev` as non-blocking;
+    # on daily `schedule`, require `dev` to pass as well so upstream breaking changes surface immediately.
+    continue-on-error: ${{ matrix.ds-version == 'dev' && github.event_name != 'schedule' }}
     steps:
       - name: Checkout Dolphinscheduler Python SDK
         uses: actions/checkout@v7
@@ -145,7 +157,7 @@ jobs:
           path: src
       - name: Pull Dolphinscheduler Standalone Image
         run: |
-          docker pull apache/dolphinscheduler-standalone-server:dev
+          docker pull apache/dolphinscheduler-standalone-server:${{ matrix.ds-version }}
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -166,6 +178,9 @@ jobs:
         run: uv sync --locked --group test
       - name: Run Integrate Tests
         working-directory: src
+        env:
+          DS_DOCKER_IMAGE: apache/dolphinscheduler-standalone-server:${{ matrix.ds-version }}
+          DS_VERSION: ${{ matrix.ds-version }}
         run: |
           uv run pytest tests/integration/
 

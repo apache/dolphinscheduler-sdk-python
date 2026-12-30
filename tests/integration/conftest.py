@@ -48,6 +48,9 @@ def docker_setup_teardown():
             environment={
                 "MASTER_SERVER_LOAD_PROTECTION_ENABLED": "false",
                 "WORKER_SERVER_LOAD_PROTECTION_ENABLED": "false",
+                # DS <= 3.1 defaults resource.storage.type to NONE; enable local FS so resource tests run.
+                "RESOURCE_STORAGE_TYPE": "HDFS",
+                "FS_DEFAULT_FS": "file:///",
             },
         )
         if not docker_wrapper.images_exists:

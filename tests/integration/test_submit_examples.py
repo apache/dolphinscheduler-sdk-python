@@ -17,22 +17,53 @@
 
 """Test whether examples DAG can be submitted via DolphinScheduler REST API."""
 
+from __future__ import annotations
+
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
+from pydolphinscheduler.client import DolphinClient
 from tests.testing.constants import ignore_exec_examples
 from tests.testing.path import path_example
+
+EXAMPLE_REQUIRED_TASK_TYPES = {
+    "task_condition_example": "CONDITIONS",
+    "task_dvc_example": "DVC",
+    "task_mlflow_example": "MLFLOW",
+    "task_openmldb_example": "OPENMLDB",
+    "task_python_example": "PYTHON",
+    "task_sagemaker_example": "SAGEMAKER",
+    "task_switch_example": "SWITCH",
+}
+
+DS_3_0_UNSUPPORTED_EXAMPLES = {
+    "task_dvc_example",
+    "task_openmldb_example",
+}
+
+
+@pytest.fixture(scope="module")
+def supported_task_types() -> set[str] | None:
+    """Query supported task types from the running DolphinScheduler server once."""
+    with DolphinClient() as client:
+        return client.get_supported_task_types()
 
 
 @pytest.mark.parametrize(
     "example_path",
     [path for path in path_example.iterdir() if path.is_file() and path.stem not in ignore_exec_examples],
 )
-def test_exec_white_list_example(example_path: Path):
+def test_exec_white_list_example(example_path: Path, supported_task_types: set[str] | None):
     """Test execute examples and submit DAG via DolphinScheduler REST API."""
+    required_type = EXAMPLE_REQUIRED_TASK_TYPES.get(example_path.stem)
+    if supported_task_types is not None and required_type and required_type not in supported_task_types:
+        pytest.skip(f"Task type {required_type} not supported by target DolphinScheduler server")
+    if supported_task_types is None and example_path.stem in DS_3_0_UNSUPPORTED_EXAMPLES:
+        pytest.skip(f"{example_path.stem} requires DolphinScheduler >= 3.1")
+
     try:
         # Because our task decorator used module ``inspect`` to get the source, and it will
         # raise IOError when call it by built-in function ``exec``, so we change to ``subprocess.check_call``
