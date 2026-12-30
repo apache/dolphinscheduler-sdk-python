@@ -58,8 +58,8 @@ class WorkflowAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
-    def _resolve_legacy_tenant_code(self, tenant_code: str) -> str:
-        """Resolve a valid non-'default' tenantCode on DS <= 3.1 when 'default' is not bound."""
+    def _resolve_tenant_code(self, tenant_code: str, fallback_tenant: str) -> str:
+        """Resolve a valid tenantCode when the dialect rejects or ignores 'default'."""
         if tenant_code != "default":
             return tenant_code
         try:
@@ -74,10 +74,13 @@ class WorkflowAPI:
                 code = t.get("tenantCode")
                 if code and code != "default":
                     return str(code)
-            created = self.client.tenants.create("pydolphin", "default tenant for pydolphinscheduler")
+            created = self.client.tenants.create(
+                fallback_tenant,
+                "default tenant for pydolphinscheduler",
+            )
             if isinstance(created, dict) and created.get("tenantCode"):
                 return str(created["tenantCode"])
-            return "pydolphin"
+            return fallback_tenant
         except (PyDSAuthException, PyDSNotFoundException, PyDSApiException):
             return tenant_code
 
@@ -219,8 +222,8 @@ class WorkflowAPI:
         project_code = project["code"]
 
         dialect = self.client.ensure_dialect()
-        if dialect.workflow_requires_tenant:
-            tenant_code = self._resolve_legacy_tenant_code(tenant_code)
+        if dialect.fallback_tenant_code:
+            tenant_code = self._resolve_tenant_code(tenant_code, dialect.fallback_tenant_code)
 
         exec_type = (execution_type or "PARALLEL").upper()
         target_release = _normalize_release_state(release_state)

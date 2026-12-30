@@ -37,6 +37,7 @@ class ApiDialect:
     workflow_instance_priority_param: str
     dag_definition_key: str
     workflow_requires_tenant: bool
+    fallback_tenant_code: str | None
     resource_api_style: Literal["pid", "full_name_tenant", "full_name"]
     sub_workflow_task_type: str
     sub_workflow_code_param: str
@@ -50,6 +51,7 @@ DS_3_1 = ApiDialect(
     workflow_instance_priority_param="processInstancePriority",
     dag_definition_key="processDefinition",
     workflow_requires_tenant=True,
+    fallback_tenant_code="pydolphin",
     resource_api_style="pid",
     sub_workflow_task_type="SUB_PROCESS",
     sub_workflow_code_param="processDefinitionCode",
@@ -63,6 +65,7 @@ DS_3_2 = ApiDialect(
     workflow_instance_priority_param="processInstancePriority",
     dag_definition_key="processDefinition",
     workflow_requires_tenant=False,
+    fallback_tenant_code=None,
     resource_api_style="full_name_tenant",
     sub_workflow_task_type="SUB_PROCESS",
     sub_workflow_code_param="processDefinitionCode",
@@ -76,6 +79,7 @@ DS_3_3 = ApiDialect(
     workflow_instance_priority_param="workflowInstancePriority",
     dag_definition_key="workflowDefinition",
     workflow_requires_tenant=False,
+    fallback_tenant_code=None,
     resource_api_style="full_name",
     sub_workflow_task_type="SUB_WORKFLOW",
     sub_workflow_code_param="workflowDefinitionCode",
