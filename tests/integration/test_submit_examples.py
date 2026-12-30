@@ -68,12 +68,14 @@ def test_exec_white_list_example(example_path: Path, supported_task_types: set[s
     if supported_task_types is None and example_path.stem in DS_3_0_UNSUPPORTED_EXAMPLES:
         pytest.skip(f"{example_path.stem} requires DolphinScheduler >= 3.1")
 
-    try:
-        # Because our task decorator used module ``inspect`` to get the source, and it will
-        # raise IOError when call it by built-in function ``exec``, so we change to ``subprocess.check_call``
-        subprocess.check_call([sys.executable, str(example_path)])
-    except subprocess.CalledProcessError:
-        raise RuntimeError("Run example %s failed.", example_path.stem)
+    res = subprocess.run(
+        [sys.executable, str(example_path)],
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        tail = "\n".join(res.stderr.splitlines()[-15:])
+        raise RuntimeError(f"Run example {example_path.stem} failed:\n{tail}")
 
 
 def test_exec_multiple_times():
@@ -81,8 +83,12 @@ def test_exec_multiple_times():
     tutorial_path = path_example.joinpath("tutorial.py")
     time = 0
     while time < 3:
-        try:
-            subprocess.check_call([sys.executable, str(tutorial_path)])
-        except subprocess.CalledProcessError:
-            raise RuntimeError("Run example %s failed.", tutorial_path.stem)
+        res = subprocess.run(
+            [sys.executable, str(tutorial_path)],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode != 0:
+            tail = "\n".join(res.stderr.splitlines()[-15:])
+            raise RuntimeError(f"Run example {tutorial_path.stem} failed:\n{tail}")
         time += 1

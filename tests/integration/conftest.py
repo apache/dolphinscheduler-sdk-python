@@ -19,6 +19,7 @@
 
 import logging
 import os
+import sys
 
 import pytest
 
@@ -61,6 +62,14 @@ def docker_setup_teardown():
         ports = {"12345/tcp": 12345}
         container = docker_wrapper.run_until_log(log="Started ServerConnector", tty=True, ports=ports)
         assert container is not None
+        from pydolphinscheduler.client import DolphinClient
+
+        with DolphinClient() as client:
+            if client.tenants.get_by_code("default") is None:
+                try:
+                    client.tenants.create("default", "default tenant")
+                except Exception:
+                    pass
         yield
         container_logs = container.logs().decode("utf-8", errors="replace")
         error_lines = [
@@ -69,8 +78,9 @@ def docker_setup_teardown():
             if any(k in line for k in ("ERROR", "Exception", "Caused by", "at org.apache.dolphinscheduler"))
         ]
         if error_lines:
-            print("\n=== Container ERROR logs (last 80 lines) ===")
-            print("\n".join(error_lines[-80:]))
+            sys.__stderr__.write("\n=== Container ERROR logs (last 80 lines) ===\n")
+            sys.__stderr__.write("\n".join(error_lines[-80:]) + "\n")
+            sys.__stderr__.flush()
         logger.info(
             "Finished integration tests run, Container logs: %s",
             container_logs,
