@@ -31,12 +31,21 @@ class TenantAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
-    def create(self, tenant_code: str, description: str | None = None) -> dict[str, Any]:
+    def create(
+        self,
+        tenant_code: str,
+        description: str | None = None,
+        queue_id: int = 1,
+    ) -> dict[str, Any]:
         """Create a tenant."""
         return self.client.request(
             "POST",
             "/tenants",
-            data={"tenantCode": tenant_code, "description": description or ""},
+            data={
+                "tenantCode": tenant_code,
+                "queueId": queue_id,
+                "description": description or "",
+            },
         )
 
     def list_all(self) -> list[dict[str, Any]]:

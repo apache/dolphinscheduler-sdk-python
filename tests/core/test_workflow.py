@@ -321,10 +321,14 @@ def test__pre_submit_check_switch_without_param(mock_code_version):
 
 
 @patch(
+    "pydolphinscheduler.client.http.DolphinClient.get_supported_task_types",
+    return_value=None,
+)
+@patch(
     "pydolphinscheduler.core.task.Task.gen_code_and_version",
     return_value=(123, 1),
 )
-def test__pre_submit_check_switch_with_local_params(mock_code_version):
+def test__pre_submit_check_switch_with_local_params(mock_code_version, mock_task_types):
     """Test :func:`_pre_submit_check` if workflow with switch with local params of task."""
     with Workflow(TEST_WORKFLOW_NAME) as workflow:
         parent = Task(

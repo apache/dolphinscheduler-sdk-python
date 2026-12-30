@@ -18,11 +18,13 @@
 """Test models, core workflow, task, resource, and engine integration with DolphinClient."""
 
 import httpx
+import pytest
 import respx
 
 from pydolphinscheduler.client import DolphinClient
 from pydolphinscheduler.core.resource import Resource
 from pydolphinscheduler.core.workflow import Workflow
+from pydolphinscheduler.exceptions import PyDSParamException
 from pydolphinscheduler.models import Project, Tenant, User
 from pydolphinscheduler.models.datasource import Datasource
 from pydolphinscheduler.tasks.shell import Shell
@@ -49,11 +51,12 @@ def test_workflow_submit_does_not_create_user_or_tenant():
         ]
     )
     respx.get(f"{BASE_URL}/projects/10/task-definition/gen-task-codes").mock(return_value=_ok([1001]))
+    respx.get(f"{BASE_URL}/favourite/taskTypes").mock(return_value=_ok([{"taskType": "SHELL"}]))
     respx.post(f"{BASE_URL}/projects/10/workflow-definition").mock(return_value=_ok({"code": 2001}))
     respx.post(f"{BASE_URL}/projects/10/workflow-definition/2001/release").mock(return_value=_ok(True))
     respx.post(f"{BASE_URL}/projects/10/executors/start-workflow-instance").mock(return_value=_ok([888]))
 
-    with DolphinClient(url=BASE_URL, token="tok") as client:
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
         with Workflow(name="my_wf", project="proj", client=client) as wf:
             Shell(name="s1", command="echo hi")
             code = wf.submit()
@@ -62,6 +65,28 @@ def test_workflow_submit_does_not_create_user_or_tenant():
 
     assert not users_route.called
     assert not tenants_route.called
+
+
+@respx.mock
+def test_workflow_submit_blocks_unsupported_task_type():
+    """Verify Workflow.submit() blocks unsupported task types before any write calls."""
+    respx.get(f"{BASE_URL}/projects").mock(return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]}))
+    respx.get(f"{BASE_URL}/projects/10/process-definition/query-by-name").mock(
+        return_value=httpx.Response(200, json={"code": 0, "msg": "not exist"})
+    )
+    respx.get(f"{BASE_URL}/projects/10/task-definition/gen-task-codes").mock(return_value=_ok([1001]))
+    respx.get(f"{BASE_URL}/favourite/taskTypes").mock(return_value=_ok([{"taskName": "PYTHON"}]))
+    create_wf_route = respx.post(f"{BASE_URL}/projects/10/process-definition").mock(
+        return_value=_ok({"code": 2001})
+    )
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.1") as client:
+        with Workflow(name="blocked_wf", project="proj", client=client) as wf:
+            Shell(name="s1", command="echo hi")
+            with pytest.raises(PyDSParamException, match="not supported"):
+                wf.submit()
+
+    assert not create_wf_route.called
 
 
 @respx.mock
@@ -107,7 +132,7 @@ def test_models_crud_and_resource_with_client():
     )
     respx.post(f"{BASE_URL}/users/delete").mock(return_value=_ok())
 
-    with DolphinClient(url=BASE_URL, token="tok") as client:
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
         ds = Datasource.get("mysql-ds", "MYSQL", client=client)
         assert ds.id == 7
         assert ds.type == "MYSQL"

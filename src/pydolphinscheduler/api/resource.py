@@ -45,9 +45,13 @@ class ResourceAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
-    def list_files(self, resource_type: str = "FILE") -> list[dict[str, Any]]:
-        """List resources by type."""
-        nodes = self.client.request("GET", "/resources/list", params={"type": resource_type}) or []
+    def list_files(self, resource_type: str = "FILE", full_name: str = "") -> list[dict[str, Any]]:
+        """List resources by type across all DolphinScheduler versions."""
+        dialect = self.client.ensure_dialect()
+        params: dict[str, Any] = {"type": resource_type}
+        if dialect.resource_api_style == "full_name_tenant":
+            params["fullName"] = full_name
+        nodes = self.client.request("GET", "/resources/list", params=params) or []
         return _flatten_resource_tree(nodes)
 
     def get_file_info(self, full_name: str) -> dict[str, Any]:
@@ -61,10 +65,43 @@ class ResourceAPI:
                 return item
         raise PyDSNotFoundException(f"Can not find valid resource by name {full_name}")
 
-    def create_or_update(self, full_name: str, content: str) -> Any:
+    def _resolve_parent_pid(self, parent_dir: str) -> int:
+        """Resolve parent directory ID for DS <= 3.1 resource creation (-1 for root)."""
+        if parent_dir in ("", "/", "."):
+            return -1
+        normalized = "/" + parent_dir.strip("/")
+        for node in self.list_files("FILE"):
+            node_full = str(node.get("fullName") or "").rstrip("/")
+            if (node_full == normalized or node.get("name") == normalized.lstrip("/")) and "id" in node:
+                return int(node["id"])
+        raise PyDSNotFoundException(f"Can not find parent directory {parent_dir!r} in resources")
+
+    def create_or_update(
+        self,
+        full_name: str,
+        content: str,
+        tenant_code: str = "default",
+    ) -> Any:
         """Create or update a text resource file."""
+        dialect = self.client.ensure_dialect()
         try:
-            self.get_file_info(full_name)
+            existing = self.get_file_info(full_name)
+            if dialect.resource_api_style == "pid":
+                return self.client.request(
+                    "PUT",
+                    f"/resources/{existing['id']}/update-content",
+                    data={"content": content},
+                )
+            if dialect.resource_api_style == "full_name_tenant":
+                return self.client.request(
+                    "PUT",
+                    "/resources/update-content",
+                    data={
+                        "fullName": existing.get("fullName", full_name),
+                        "tenantCode": tenant_code,
+                        "content": content,
+                    },
+                )
             return self.client.request(
                 "PUT",
                 "/resources/update-content",
@@ -77,14 +114,17 @@ class ResourceAPI:
                 parent = "/"
             suffix = path.suffix.lstrip(".")
             stem = path.stem if suffix else path.name
+            data: dict[str, Any] = {
+                "type": "FILE",
+                "fileName": stem,
+                "suffix": suffix,
+                "content": content,
+                "currentDir": parent,
+            }
+            if dialect.resource_api_style == "pid":
+                data["pid"] = self._resolve_parent_pid(parent)
             return self.client.request(
                 "POST",
                 "/resources/online-create",
-                data={
-                    "type": "FILE",
-                    "fileName": stem,
-                    "suffix": suffix,
-                    "content": content,
-                    "currentDir": parent,
-                },
+                data=data,
             )

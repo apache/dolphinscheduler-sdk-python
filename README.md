@@ -35,7 +35,7 @@ under the License.
 
 - **Pythonic DAG API & `@task` Decorator**: Define workflows with context managers and `>>` / `<<` operators, or wrap plain Python functions with `@task`.
 - **Declarative YAML Workflows**: Author workflows in YAML with built-in macros (`$FILE`, `$WORKFLOW`, `$ENV`, `${CONFIG.*}`) and deploy via the CLI.
-- **Direct REST API Client**: Powered by `httpx` with automatic `v3` (3.2/3.3) and `v4` (3.4+/dev) API dialect detection—no JVM or Py4J required.
+- **Direct REST API Client**: Powered by `httpx` with automatic DolphinScheduler version detection (`2.0.0`–`3.4.x` / `dev`) via `ApiDialect` (`3.1` / `3.2` / `3.3`)—no JVM or Py4J required.
 - **21+ Built-in Task Types**: Shell, Python, SQL, Hive CLI, Spark, Flink, MapReduce, Kubernetes, HTTP, DataX, MLflow, Switch, Condition, SubWorkflow, and more.
 - **Pluggable Resource Backends**: Load scripts and SQL files from Local disk, GitHub, GitLab, Amazon S3, or Aliyun OSS.
 
@@ -57,7 +57,7 @@ with Workflow(name="hello_world", schedule="0 0 0 * * ? *", start_time="2026-01-
 ### Prerequisites
 
 - Python `>= 3.10` (tested on `3.10`–`3.15`)
-- A running Apache DolphinScheduler server (`3.2+`), or Docker for local development
+- A running Apache DolphinScheduler server (`2.0.0+`), or Docker for local development
 
 ### 1. Install
 

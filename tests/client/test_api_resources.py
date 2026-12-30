@@ -47,7 +47,7 @@ def test_project_api():
     respx.put(f"{BASE_URL}/projects/10").mock(return_value=_ok(True))
     respx.delete(f"{BASE_URL}/projects/10").mock(return_value=_ok(True))
 
-    with DolphinClient(url=BASE_URL, token="tok") as client:
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
         assert client.projects.get_or_create("proj-a")["code"] == 10
         assert client.projects.get_or_create("proj-a")["code"] == 10
         assert len(client.projects.list_all()) == 1
@@ -76,7 +76,7 @@ def test_datasource_and_environment_api():
         return_value=_ok([{"code": 999, "name": "env1"}])
     )
 
-    with DolphinClient(url=BASE_URL, token="tok") as client:
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
         assert client.datasources.get_by_name("ds1", "mysql")["id"] == 1
         with pytest.raises(PyDSNotFoundException):
             client.datasources.get_by_name("missing")
@@ -102,7 +102,7 @@ def test_resource_api():
     respx.post(f"{BASE_URL}/resources/online-create").mock(return_value=_ok())
     respx.put(f"{BASE_URL}/resources/update-content").mock(return_value=_ok())
 
-    with DolphinClient(url=BASE_URL, token="tok") as client:
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
         info = client.resources.get_file_info("/a.py")
         assert info["fullName"] == "/a.py"
         client.resources.create_or_update("/sub/b.py", "print(1)")
@@ -127,7 +127,7 @@ def test_tenant_and_user_api():
     respx.post(f"{BASE_URL}/users/update").mock(return_value=_ok({"id": 5, "userName": "u1"}))
     respx.post(f"{BASE_URL}/users/delete").mock(return_value=_ok())
 
-    with DolphinClient(url=BASE_URL, token="tok") as client:
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
         assert client.tenants.create("t1")["id"] == 2
         assert client.tenants.get_by_code("t1")["id"] == 2
         assert client.tenants.get_by_code("missing") is None
@@ -212,7 +212,7 @@ def test_workflow_api_create_update_schedule_and_exec():
     respx.post(f"{BASE_URL}/projects/10/schedules/55/online").mock(return_value=_ok(True))
     respx.post(f"{BASE_URL}/projects/10/executors/start-workflow-instance").mock(return_value=_ok([777]))
 
-    with DolphinClient(url=BASE_URL, token="tok") as client:
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
         assert client.workflows.get_code_and_version("proj", "wf", "t1") == {
             "code": 1001,
             "version": 0,
@@ -259,3 +259,97 @@ def test_workflow_api_create_update_schedule_and_exec():
             "workflowDefinitionCode": 2001,
             "taskDefinitionCode": 1001,
         }
+
+
+@respx.mock
+def test_workflow_api_ds_3_1_sends_tenant_code():
+    """Test DS <= 3.1 dialect sends required tenantCode on workflow create/update."""
+    respx.get(f"{BASE_URL}/projects").mock(return_value=_ok({"totalList": [{"code": 10, "name": "proj"}]}))
+    respx.get(f"{BASE_URL}/projects/10/process-definition/query-by-name").mock(
+        side_effect=[
+            httpx.Response(200, json={"code": 10001, "msg": "not exist"}),
+            _ok({"processDefinition": {"id": 1, "code": 2001, "name": "wf", "releaseState": "ONLINE"}}),
+        ]
+    )
+    post_route = respx.post(f"{BASE_URL}/projects/10/process-definition").mock(
+        return_value=_ok({"code": 2001})
+    )
+    put_route = respx.put(f"{BASE_URL}/projects/10/process-definition/2001").mock(
+        return_value=_ok({"code": 2001})
+    )
+    respx.post(f"{BASE_URL}/projects/10/process-definition/2001/release").mock(return_value=_ok(True))
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.1.9") as client:
+        client.workflows.create_or_update_workflow(
+            project_name="proj",
+            name="wf",
+            description="d",
+            global_params="[]",
+            warning_type="NONE",
+            warning_group_id=0,
+            execution_type="PARALLEL",
+            timeout=0,
+            worker_group="default",
+            release_state="online",
+            task_relation_json="[]",
+            task_definition_json="[]",
+            tenant_code="t1",
+        )
+        client.workflows.create_or_update_workflow(
+            project_name="proj",
+            name="wf",
+            description="d",
+            global_params="[]",
+            warning_type="NONE",
+            warning_group_id=0,
+            execution_type="PARALLEL",
+            timeout=0,
+            worker_group="default",
+            release_state="online",
+            task_relation_json="[]",
+            task_definition_json="[]",
+            tenant_code="t1",
+        )
+    assert "tenantCode=t1" in post_route.calls[0].request.content.decode()
+    assert "tenantCode=t1" in put_route.calls[0].request.content.decode()
+
+
+@respx.mock
+def test_resource_api_ds_3_1_compat():
+    """Test ResourceAPI compatibility on DS 3.1 (pid & /{id}/update-content)."""
+    respx.get(f"{BASE_URL}/resources/list").mock(
+        side_effect=[
+            _ok([]),  # get_file_info("/root.sh") -> not found
+            _ok([]),  # get_file_info("/sub/nested.sh") -> not found
+            _ok([{"id": 42, "name": "sub", "fullName": "/sub", "children": []}]),  # _resolve_parent_pid
+            _ok([{"id": 99, "name": "root.sh", "fullName": "/root.sh"}]),  # get_file_info for update
+        ]
+    )
+    post_31 = respx.post(f"{BASE_URL}/resources/online-create").mock(return_value=_ok())
+    put_31 = respx.put(f"{BASE_URL}/resources/99/update-content").mock(return_value=_ok())
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.1") as client:
+        client.resources.create_or_update("/root.sh", "echo root")
+        client.resources.create_or_update("/sub/nested.sh", "echo sub")
+        client.resources.create_or_update("/root.sh", "echo updated")
+
+    assert "pid=-1" in post_31.calls[0].request.content.decode()
+    assert "pid=42" in post_31.calls[1].request.content.decode()
+    assert put_31.called
+
+
+@respx.mock
+def test_resource_api_ds_3_2_compat():
+    """Test ResourceAPI compatibility on DS 3.2 (fullName & tenantCode)."""
+    list_32 = respx.get(f"{BASE_URL}/resources/list").mock(
+        return_value=_ok([{"id": 12, "name": "a.py", "fullName": "/a.py"}])
+    )
+    put_32 = respx.put(f"{BASE_URL}/resources/update-content").mock(return_value=_ok())
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.2") as client:
+        client.resources.create_or_update("/a.py", "print(2)", tenant_code="my_tenant")
+
+    assert list_32.calls[0].request.url.params["fullName"] == ""
+    body_32 = put_32.calls[0].request.content.decode()
+    assert "tenantCode=my_tenant" in body_32
+    assert "fullName=%2Fa.py" in body_32

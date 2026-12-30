@@ -207,7 +207,7 @@ class WorkflowAPI:
             self.client.request_with_dialect(
                 "PUT",
                 lambda d: f"/projects/{project_code}/{d.workflow_definition_path}/{wf_code}",
-                data_fn=lambda _d: {
+                data_fn=lambda d: {
                     "name": name,
                     "description": description,
                     "globalParams": global_params,
@@ -216,13 +216,14 @@ class WorkflowAPI:
                     "taskDefinitionJson": task_definition_json,
                     "executionType": exec_type,
                     "releaseState": "OFFLINE",
+                    **({"tenantCode": tenant_code} if d.workflow_requires_tenant else {}),
                 },
             )
         else:
             created = self.client.request_with_dialect(
                 "POST",
                 lambda d: f"/projects/{project_code}/{d.workflow_definition_path}",
-                data_fn=lambda _d: {
+                data_fn=lambda d: {
                     "name": name,
                     "description": description,
                     "globalParams": global_params,
@@ -231,6 +232,7 @@ class WorkflowAPI:
                     "taskDefinitionJson": task_definition_json,
                     "otherParamsJson": other_params_json,
                     "executionType": exec_type,
+                    **({"tenantCode": tenant_code} if d.workflow_requires_tenant else {}),
                 },
             )
             wf_code = created["code"]
