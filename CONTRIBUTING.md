@@ -51,12 +51,19 @@ in our documentation.
 
 ## Syntax To Trigger Specific CI During Pull Request
 
-We use [GitHub Actions][github-actions] to run CI, and it will run automatically when you push code to GitHub.
-But some CI we do not need to run them every time, or we have special rule to change our CI behavior.
+We use [GitHub Actions][github-actions] to run CI automatically when you push code to GitHub.
+To keep PR feedback fast on Apache Software Foundation (ASF) shared runners—where `macOS-latest` / `windows-latest`
+queues and multi-stage `needs:` chains previously caused runs to wait ~50 minutes—PRs run a streamlined workflow by
+default (1 `checks` job + 1 `ubuntu-latest` `pytest` job testing Python `3.10` and `3.13`). You can use the following
+markers to trigger additional CI steps when needed:
 
-* `[run-it]`: By default, we will skip all integration test in pull requests, if you want to run them, you should add this
-  syntax to your latest Git commit message. The common reason to run integration test is you change some code related to python gateway
-  service in repository [apache/dolphinscheduler](https://github.com/apache/dolphinscheduler). 
+* `[full-ci]`: Add `[full-ci]` to your **pull request title** to run the full `pytest` matrix across all supported
+  Python versions (`3.10`–`3.14`) and operating systems (`ubuntu-latest`, `macOS-latest`, `windows-latest`).
+  (`push` to `main` and daily `schedule` builds always run the full matrix automatically.)
+* `[run-it]`: By default, integration tests are skipped in pull requests. Add `[run-it]` to your **pull request title**,
+  **pull request description**, or **latest Git commit message** (for `main` pushes) to run `integrate-test`.
+  This is useful when changing API client / server interaction logic against `apache/dolphinscheduler`.
+* **Trigger all CI steps**: Include both `[full-ci]` and `[run-it]` in your pull request title (e.g., `feat: ... [full-ci][run-it]`).
 
 ## Test Your Code
 
@@ -79,9 +86,11 @@ run tests. And it is scattered commands to reproduce each step of the integratio
 
 ### With GitHub Action
 
-GitHub Action test in various environment for pydolphinscheduler, including different python version in
-`3.10|3.11|3.12|3.13|3.14` and operating system `linux|macOS|windows`. It will trigger and run automatically when you
-submit pull requests to repository `apache/dolphinscheduler-sdk-python`.
+GitHub Actions tests `pydolphinscheduler` across Python versions `3.10|3.11|3.12|3.13|3.14` and operating systems
+`linux|macOS|windows`. On `pull_request` events, CI runs a fast-path subset (`checks` + `ubuntu-latest` Python `3.10`
+and `3.13`) by default to avoid long ASF shared-runner queues; the full matrix runs automatically on `main` pushes,
+daily `schedule` builds, or when `[full-ci]` is included in the PR title (see
+[Syntax To Trigger Specific CI During Pull Request](#syntax-to-trigger-specific-ci-during-pull-request)).
 
 ### Automated Testing With uv
 
