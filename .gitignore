@@ -5,7 +5,6 @@
 # Cache
 __pycache__/
 .DS_Store
-.tox/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
@@ -15,7 +14,6 @@ MANIFEST
 # Build
 build/
 dist/
-*egg-info/
 
 # Test coverage
 .coverage

@@ -1,4 +1,4 @@
-<!--Thanks for you contribute to Apache DolphinScheduler Python API, You can see more detail about contributing in https://github.com/apache/dolphinscheduler-sdk-python/DEVELOP.md .-->
+<!--Thanks for contributing to Apache DolphinScheduler Python API. You can see more details about contributing in https://github.com/apache/dolphinscheduler-sdk-python/blob/main/CONTRIBUTING.md .-->
 
 ## Brief Summary of The Change
 
