@@ -28,7 +28,7 @@ and we also publish Python packages to [PyPI](#release-to-pypi) for convenience.
 * Cherry-pick any required backward-compatibility commits into [4.0.x](https://github.com/apache/dolphinscheduler-sdk-python/tree/4.0.x) (starting from commit `3a8a4e31`).
 * Check for commits that depend on unreleased `apache/dolphinscheduler` changes (see [dep-main-repo PRs](https://github.com/apache/dolphinscheduler-sdk-python/pulls?q=is%3Apr+is%3Aclosed+label%3Adep-main-repo)) and revert any that have not yet been released.
 * Run all checks and integration tests locally against a running DolphinScheduler server:
-  `uv run ruff format --check . && uv run ruff check . && uv run pytest --cov=pydolphinscheduler tests/ && uv run make -C docs html && skip_launch_docker=true uv run pytest tests/integration/`.
+  `uv run ruff format --check . && uv run ruff check . && uv run pytest --cov=pydolphinscheduler tests/ && uv run sphinx-build -M html docs/source docs/build -W && skip_launch_docker=true uv run pytest tests/integration/`.
 
 ## Build and Sign Package
 

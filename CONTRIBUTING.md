@@ -60,7 +60,7 @@ We use [GitHub Actions][github-actions] to run CI checks on every pull request. 
 uv run ruff format --check .
 uv run ruff check .
 uv run pytest --cov=pydolphinscheduler --cov-report term --cov-report xml:coverage.xml tests/
-uv run make -C docs clean && uv run make -C docs html
+uv run sphinx-build -M clean docs/source docs/build && uv run sphinx-build -M html docs/source docs/build -W
 ```
 
 > **Tip**: Run `uv sync --reinstall` if you update dependencies in `pyproject.toml` or encounter environment issues.
@@ -87,15 +87,15 @@ pre-commit install
 We use [Sphinx][sphinx] with `-W` (warnings treated as errors) to build the documentation:
 
 ```shell
-uv run make -C docs clean && uv run make -C docs html
+uv run sphinx-build -M clean docs/source docs/build && uv run sphinx-build -M html docs/source docs/build -W
 ```
 
 If you prefer syncing only the documentation dependency group:
 
 ```shell
 uv sync --group doc
-cd docs/
-make clean && make html
+uv run sphinx-build -M clean docs/source docs/build
+uv run sphinx-build -M html docs/source docs/build -W
 ```
 
 ### Unit Tests & Coverage
