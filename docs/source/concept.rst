@@ -79,13 +79,13 @@ Here we add some example crontab:
 Tenant
 ~~~~~~
 
-Tenant is the user who run task command in machine or in virtual machine. it could be assign by simple string.
-You should change the tenant value to exists tenant in your host, it config in `config.yaml` in your pydolphinscheduler
-``PYDS_HOME``, or via :doc:`CLI <cli>`
+Tenant is the user who run task command in machine or in virtual machine. It could be assigned by simple string
+via ``tenant`` parameter in ``Workflow`` or configured as ``default.workflow.tenant`` in ``config.yaml`` in your
+pydolphinscheduler ``PYDS_HOME``, or via :doc:`CLI <cli>`
 
 .. code-block:: bash
 
-   pydolphinscheduler config --set default.user.tenant <YOUR-TENANT-NAME>
+   pydolphinscheduler config --set default.workflow.tenant <YOUR-TENANT-NAME>
 
 .. note::
 

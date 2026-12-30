@@ -51,20 +51,20 @@ def get_tenant(
 
 
 def test_create_tenant():
-    """Test create tenant from java gateway."""
+    """Test create tenant via REST API."""
     tenant = get_tenant()
     assert tenant.tenant_id is not None
 
 
 def test_get_tenant():
-    """Test get tenant from java gateway."""
+    """Test get tenant via REST API."""
     tenant = get_tenant()
     tenant_ = Tenant.get_tenant(tenant.code)
     assert tenant_.tenant_id == tenant.tenant_id
 
 
 def test_update_tenant():
-    """Test update tenant from java gateway."""
+    """Test update tenant via REST API."""
     tenant = get_tenant(user_name="admin")
     tenant.update(
         user="admin",
@@ -78,7 +78,7 @@ def test_update_tenant():
 
 
 def test_delete_tenant():
-    """Test delete tenant from java gateway."""
+    """Test delete tenant via REST API."""
     tenant = get_tenant(user_name="admin")
     tenant.delete()
     with pytest.raises(AttributeError) as excinfo:

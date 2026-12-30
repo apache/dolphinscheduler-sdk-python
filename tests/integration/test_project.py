@@ -46,7 +46,7 @@ def get_project(name="test-name-1", description="test-description", code=1):
 
 
 def test_create_and_get_project():
-    """Test create and get project from java gateway."""
+    """Test create and get project via REST API."""
     project = get_project()
     project_ = Project.get_project_by_name(user="test-name", name=project.name)
     assert project_.name == project.name
@@ -54,7 +54,7 @@ def test_create_and_get_project():
 
 
 def test_update_project():
-    """Test update project from java gateway."""
+    """Test update project via REST API."""
     project = get_project()
     project = project.get_project_by_name(user="test-name", name=project.name)
     project.update(
@@ -68,7 +68,7 @@ def test_update_project():
 
 
 def test_delete_project():
-    """Test delete project from java gateway."""
+    """Test delete project via REST API."""
     project = get_project()
     project.get_project_by_name(user="test-name", name=project.name)
     project.delete(user="test-name")

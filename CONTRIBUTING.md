@@ -20,7 +20,7 @@ under the License.
 # Contributing
 
 pydolphinscheduler is python API for Apache DolphinScheduler, it just defines what workflow look like instead of
-store or execute it. We here use [py4j][py4j] to dynamically access Java Virtual Machine.
+store or execute it. We here use [httpx][httpx] to communicate with DolphinScheduler's REST API.
 
 ## Setup Develop Environment
 
@@ -41,10 +41,9 @@ instead of [IntelliJ IDEA][idea] to open it.
 
 ## Brief Concept
 
-Apache DolphinScheduler is design to define workflow by UI, and pydolphinscheduler try to define it by code. When
-define by code, user usually do not care user, tenant, or queue exists or not. All user care about is created
-a new workflow according the code definition. So we have some **models object** in `pydolphinscheduler/models`
-directory, their only check object exists or not, and create them if not exists.
+Apache DolphinScheduler is design to define workflow by UI, and pydolphinscheduler try to define it by code.
+We have **models object** in `pydolphinscheduler/models` directory to represent DolphinScheduler entities
+(such as project, user, tenant, datasource) and interact with the REST API.
 
 More detail about core concept, please read [concept](https://dolphinscheduler.apache.org/python/concept.html)
 in our documentation.
@@ -278,7 +277,7 @@ users who may use it in other way.
 
 ## Reference
 
-[py4j]: https://www.py4j.org/index.html
+[httpx]: https://www.python-httpx.org/
 [pycharm]: https://www.jetbrains.com/pycharm
 [idea]: https://www.jetbrains.com/idea/
 [all-task]: https://dolphinscheduler.apache.org/en-us/docs/dev/user_doc/guide/task/shell.html

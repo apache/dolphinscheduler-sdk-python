@@ -51,7 +51,7 @@ class SwitchBranch(Base):
         return self.exp
 
     def get_define(self, camel_attr: bool = True) -> dict:
-        """Get :class:`ConditionBranch` definition attribute communicate to Java gateway server."""
+        """Get :class:`SwitchBranch` definition attribute for the DolphinScheduler REST API."""
         if self.condition:
             self._DEFINE_ATTR.add("condition")
         return super().get_define()

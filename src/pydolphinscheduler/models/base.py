@@ -19,7 +19,6 @@
 
 from __future__ import annotations
 
-# from pydolphinscheduler.models.user import User
 from pydolphinscheduler.utils.string import attr2camel
 
 
@@ -29,7 +28,7 @@ class Base:
     # Object key attribute, to test whether object equals and so on.
     _KEY_ATTR: set = {"name", "description"}
 
-    # Object defines attribute, use when needs to communicate with Java gateway server.
+    # Object defines attribute, used when serializing definitions for the REST API.
     _DEFINE_ATTR: set = set()
 
     # Object default attribute, will add those attribute to `_DEFINE_ATTR` when init assign missing.
@@ -59,10 +58,10 @@ class Base:
         return content
 
     def get_define(self, camel_attr: bool = True) -> dict:
-        """Get object definition attribute communicate to Java gateway server.
+        """Get object definition attribute for the DolphinScheduler REST API.
 
-        use attribute `self._DEFINE_ATTR` to determine which attributes should including when
-        object tries to communicate with Java gateway server.
+        Use attribute `self._DEFINE_ATTR` to determine which attributes should be included when
+        serializing the object for the REST API.
         """
         content = self.get_define_custom(camel_attr, self._DEFINE_ATTR)
         update_default = {k: self._DEFAULT_ATTR.get(k) for k in self._DEFAULT_ATTR if k not in content}

@@ -215,8 +215,8 @@ BSD licenses
 The following components are provided under a BSD license. See project link for details.
 The text of each license is also included at licenses/LICENSE-[project].txt.
 
-    py4j v0.10 (https://github.com/py4j/py4j)
     click v8.0 (https://github.com/pallets/click)
+    httpx (https://github.com/encode/httpx)
 
 ========================================================================
 MIT licenses

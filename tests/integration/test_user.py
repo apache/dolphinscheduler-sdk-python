@@ -55,7 +55,7 @@ def get_user(
 
 
 def test_create_user():
-    """Test weather client could connect java gate way or not."""
+    """Test whether client can create user via REST API."""
     user = User(
         name="test-name",
         password="test-password",
@@ -80,13 +80,13 @@ def test_get_user():
 
 
 def test_update_user():
-    """Test update user from java gateway."""
+    """Test update user via REST API."""
     user = get_user()
     user.update(
         password="test-password-",
         email="test-email-updated@abc.com",
         phone="17366637766",
-        # java gateway will raise error when tenant or queue change
+        # API will raise error when tenant or queue change
         tenant=user.tenant,
         queue=user.queue,
         status=2,
@@ -98,7 +98,7 @@ def test_update_user():
 
 
 def test_delete_user():
-    """Test delete user from java gateway."""
+    """Test delete user via REST API."""
     user = get_user()
     user.delete()
     with pytest.raises(AttributeError) as excinfo:

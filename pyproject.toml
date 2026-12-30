@@ -59,7 +59,6 @@ dependencies = [
     "httpx>=0.28.0",
     "ruamel.yaml>=0.18.0",
     "stmdency>=0.0.5",
-    "packaging>=26.0",
 ]
 
 [project.optional-dependencies]
@@ -188,7 +187,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.extend-per-file-ignores]
-"*/pydolphinscheduler/side/__init__.py" = ["F401"]
 "*/pydolphinscheduler/tasks/__init__.py" = ["F401"]
 
 [tool.ruff.lint.isort]

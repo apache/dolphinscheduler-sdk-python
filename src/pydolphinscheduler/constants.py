@@ -121,13 +121,6 @@ class Symbol(str):
     BLANK = " "
 
 
-class Version(str):
-    """Constants for version match."""
-
-    DS = "dolphinscheduler"
-    FILE_NAME = "version_ext"
-
-
 class Keyword(str):
     """Constants for keyword."""
 

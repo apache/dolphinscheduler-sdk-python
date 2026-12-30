@@ -189,7 +189,7 @@ def test_get_error(task_type):
     return_value=TaskUsage(id=1, type="MYSQL"),
 )
 @patch(
-    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_gateway",
+    "pydolphinscheduler.tasks.dependent.DependentItem.get_code_from_api",
     return_value={
         "projectCode": 0,
         "workflowDefinitionCode": 0,
