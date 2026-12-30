@@ -18,25 +18,38 @@
 S3
 ==
 
-`S3` is a Amazon S3 resource plugin for pydolphinscheduler.
+``S3`` reads task scripts and files from Amazon S3.
 
-To use this plugin, install the optional ``s3`` extra:
+Installation
+------------
+
+Install the optional ``s3`` extra:
 
 .. code-block:: bash
 
-   pip install "apache-dolphinscheduler[s3]"
+   python -m pip install "apache-dolphinscheduler[s3]"
 
-When using a Amazon S3 resource plugin, you only need to add the `resource_plugin` parameter in the task subclass or workflow definition,
-such as `resource_plugin=S3(prefix="xxx")`, if the file is publicly readable.
+Usage
+-----
 
-When the file is private, using `resource_plugin=S3(prefix="xxx", access_key_id="xxx", access_key_secret="xxx")`
+For publicly readable objects, pass ``resource_plugin=S3(prefix="...")``.
 
-You can view this `document <https://docs.aws.amazon.com/general/latest/gr/aws-access-keys-best-practices.html>`_
-when creating a pair `AccessKey`.
+For private buckets or objects, provide your AWS AccessKey credentials (see
+`AWS access key best practices`_):
 
-For the specific use of resource plugins, you can see `How to use` in :doc:`resource-plugin`
+.. code-block:: python
 
-Dive Into
----------
+   resource_plugin = S3(
+       prefix="...",
+       access_key_id="<ACCESS_KEY_ID>",
+       access_key_secret="<ACCESS_KEY_SECRET>",
+   )
+
+For general usage and precedence rules, see :doc:`resource-plugin`.
+
+API Reference
+-------------
 
 .. automodule:: pydolphinscheduler.resources_plugin.S3
+
+.. _`AWS access key best practices`: https://docs.aws.amazon.com/general/latest/gr/aws-access-keys-best-practices.html

@@ -18,35 +18,36 @@
 GitLab
 ======
 
-`GitLab` is a gitlab resource plugin for pydolphinscheduler.
+``GitLab`` reads task scripts and files from a GitLab repository.
 
-To use this plugin, install the optional ``gitlab`` extra:
+Installation
+------------
+
+Install the optional ``gitlab`` extra:
 
 .. code-block:: bash
 
-   pip install "apache-dolphinscheduler[gitlab]"
+   python -m pip install "apache-dolphinscheduler[gitlab]"
 
-When using a gitlab resource plugin, you only need to add the `resource_plugin` parameter in the task subclass or workflow definition,
-such as `resource_plugin=GitLab(prefix="xxx")`, if it is a public repository.
+Usage
+-----
 
-If it is a private or Internal repository, you can use three ways to obtain authentication.
+For public repositories, pass ``resource_plugin=GitLab(prefix="...")``.
 
-The first is `Personal Access Tokens`, using `resource_plugin=GitLab(prefix="xxx", private_token="xxx")`.
+For private or internal repositories, authenticate using one of three methods:
 
-The second method is to obtain authentication through `username` and `password`:
+- **Personal Access Token** (see `GitLab personal access tokens`_):
+  ``GitLab(prefix="...", private_token="<TOKEN>")``
+- **Username & Password**:
+  ``GitLab(prefix="...", username="<USER>", password="<PASSWORD>")``
+- **OAuth Token**:
+  ``GitLab(prefix="...", oauth_token="<OAUTH_TOKEN>")``
 
-using `resource_plugin=GitLab(prefix="xxx", username="username", password="pwd")`.
+For general usage and precedence rules, see :doc:`resource-plugin`.
 
-The third method is to obtain authentication through `OAuth Token`:
-
-using `resource_plugin=GitLab(prefix="xxx", oauth_token="xx")`.
-
-You can view this `document <https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token>`_
-when creating a `Personal Access Tokens`.
-
-For the specific use of resource plugins, you can see `How to use` in :doc:`resource-plugin`
-
-Dive Into
----------
+API Reference
+-------------
 
 .. automodule:: pydolphinscheduler.resources_plugin.gitlab
+
+.. _`GitLab personal access tokens`: https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html#create-a-personal-access-token
