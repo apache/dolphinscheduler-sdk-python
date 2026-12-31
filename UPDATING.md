@@ -22,7 +22,7 @@ under the License.
 This document records non-backward-compatible changes in **PyDolphinScheduler** to help users
 upgrade safely. It covers releases starting after version 2.0.5.
 
-## Main
+## 5.0.0
 
 * **Breaking Change**: Migrate from Py4J `PythonGateway` to direct DolphinScheduler REST API (`httpx`) ([#187](https://github.com/apache/dolphinscheduler-sdk-python/pull/187)):
   * Removed `py4j` dependency, `pydolphinscheduler.java_gateway`, and `pydolphinscheduler.models.meta.ModelMeta`.

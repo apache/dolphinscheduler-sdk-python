@@ -21,7 +21,7 @@ build-backend = "uv_build"
 
 [project]
 name = "apache-dolphinscheduler"
-version = "4.1.0.dev0"
+version = "5.0.0"
 description = "pydolphinscheduler is Apache DolphinScheduler Python API."
 readme = "README.md"
 requires-python = ">=3.10"
