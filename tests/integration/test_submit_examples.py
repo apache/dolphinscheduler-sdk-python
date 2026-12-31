@@ -72,7 +72,11 @@ def _run_example_cli(example_name: str) -> None:
 
 @pytest.mark.parametrize(
     "example_path",
-    [path for path in path_example.iterdir() if path.is_file() and path.stem not in ignore_exec_examples],
+    [
+        path
+        for path in path_example.iterdir()
+        if path.is_file() and path.stem != "__init__" and path.stem not in ignore_exec_examples
+    ],
 )
 def test_exec_white_list_example(example_path: Path, supported_task_types: set[str] | None):
     """Test execute examples and submit DAG via DolphinScheduler REST API."""
