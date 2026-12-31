@@ -38,8 +38,9 @@ HTTP ``401`` / ``403`` mean the credentials were rejected or the user lacks perm
 - With a token, confirm it has not expired and was created for a user that can access the project.
 - Without a token, the SDK logs in with ``api.username`` / ``api.password``. The defaults
   (``admin`` / ``dolphinscheduler123``) only work on a fresh standalone server.
-- If the user is not an administrator, ask an administrator to grant it access to the project
-  (``default.workflow.project``, ``project-pydolphin`` by default).
+- The project (``default.workflow.project``, ``project-pydolphin`` by default) is created
+  automatically when it does not exist. If it already exists and belongs to someone else, ask an
+  administrator to grant your user access to it.
 
 User or tenant does not exist
 -----------------------------

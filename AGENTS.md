@@ -27,7 +27,7 @@ PyDolphinScheduler is the official Python SDK for [Apache DolphinScheduler](http
 
 1. **English-Only Output**: **All generated code, inline comments, docstrings, commit messages, and documentation must be written strictly in English.**
 2. **REST API Architecture (No Py4J)**: The SDK communicates with DolphinScheduler exclusively over HTTP/REST via `httpx` (`pydolphinscheduler.client.DolphinClient`). Do not reintroduce `py4j`, `java_gateway`, or `ModelMeta`.
-3. **API Dialect Compatibility**: Preserve compatibility across DolphinScheduler `v3` (3.2/3.3 `process-definition`) and `v4` (3.4+/dev `workflow-definition`) endpoints via `pydolphinscheduler.client.dialect.ApiDialect`.
+3. **API Dialect Compatibility**: Preserve compatibility with every DolphinScheduler release from `2.0.0` to `dev` through the `DS_3_1`, `DS_3_2`, and `DS_3_3` dialects in `pydolphinscheduler.client.dialect`. New API behavior differences belong in a dialect, not in scattered version checks.
 
 ---
 

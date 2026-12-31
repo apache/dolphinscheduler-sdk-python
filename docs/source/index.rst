@@ -22,6 +22,21 @@ PyDolphinScheduler
 It lets you define, schedule, and trigger workflows using clean Python code or declarative YAML
 (*workflow-as-code*), communicating directly with DolphinScheduler over its REST API.
 
+.. important::
+
+   **Starting with PyDolphinScheduler 5.0.0, workflows are submitted through the DolphinScheduler REST API.**
+
+   - One release supports **every DolphinScheduler version from 2.0.0 onward** (up to ``3.4.x`` / ``dev``).
+     You do not need to match SDK and server versions.
+   - The SDK detects your server automatically and picks the right ``ApiDialect``. Pin it with
+     ``api.dialect`` only if you want to skip the one-time probe.
+   - Nothing extra is needed on the server: if the API server is reachable, you can submit.
+
+.. image:: _static/unified-rest-support.svg
+   :alt: Python API, the @task decorator and YAML workflows go through PyDolphinScheduler 5.0.0 and the REST API to DolphinScheduler 2.0.0 through 3.4.x and dev, using the DS_3_1, DS_3_2 and DS_3_3 dialects.
+   :align: center
+   :width: 100%
+
 Key Highlights
 --------------
 

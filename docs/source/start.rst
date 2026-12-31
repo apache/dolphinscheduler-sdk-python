@@ -33,39 +33,23 @@ Installing PyDolphinScheduler
 
 Install the latest stable release from PyPI using ``pip`` or ``uv``:
 
-.. tab:: pip
-
-   .. code-block:: bash
-
-      python -m pip install apache-dolphinscheduler
-
 .. tab:: uv
 
    .. code-block:: bash
 
       uv add apache-dolphinscheduler
 
+.. tab:: pip
+
+   .. code-block:: bash
+
+      python -m pip install apache-dolphinscheduler
+
 Verify the installation by checking the CLI version:
 
 .. code-block:: bash
 
    pydolphinscheduler version
-
-Optional Resource Plugin Extras
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Cloud resource plugins use optional dependencies so the core package stays lightweight. Install only
-the backends you need:
-
-.. code-block:: bash
-
-   # Install individual cloud backends
-   python -m pip install "apache-dolphinscheduler[s3]"
-   python -m pip install "apache-dolphinscheduler[oss]"
-   python -m pip install "apache-dolphinscheduler[gitlab]"
-
-   # Or install all optional resource plugin dependencies
-   python -m pip install "apache-dolphinscheduler[all]"
 
 Install from Source (Development)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -105,13 +105,13 @@ through ``dev`` into three protocol milestones, and the SDK picks the right one 
 | Dialect     | DolphinScheduler Versions         | Endpoint, Resource & SubWorkflow Contract                   |
 +=============+===================================+=============================================================+
 | ``DS_3_3``  | ``3.3.0-alpha`` – ``3.4.x`` / dev | ``workflow-definition``, ``workflowDefinitionCode``,        |
-| (``3.3``)   |                                   | ``SUB_WORKFLOW``, ``fullName``-based resource updates       |
+|             |                                   | ``SUB_WORKFLOW``, ``fullName``-based resource updates       |
 +-------------+-----------------------------------+-------------------------------------------------------------+
 | ``DS_3_2``  | ``3.2.0`` – ``3.2.2``             | ``process-definition``, ``processDefinitionCode``,          |
-| (``3.2``)   |                                   | ``SUB_PROCESS``, ``fullName`` + ``tenantCode`` resources    |
+|             |                                   | ``SUB_PROCESS``, ``fullName`` + ``tenantCode`` resources    |
 +-------------+-----------------------------------+-------------------------------------------------------------+
 | ``DS_3_1``  | ``2.0.0`` – ``3.1.9``             | ``process-definition`` (requires ``tenantCode``),           |
-| (``3.1``)   |                                   | ``SUB_PROCESS``, ``pid`` / ``{id}``-based resource APIs     |
+|             |                                   | ``SUB_PROCESS``, ``pid`` / ``{id}``-based resource APIs     |
 +-------------+-----------------------------------+-------------------------------------------------------------+
 
 By default, ``api.dialect`` is set to ``auto``: ``DolphinClient`` probes the server once per client

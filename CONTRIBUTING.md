@@ -25,12 +25,12 @@ Thank you for your interest in contributing to **PyDolphinScheduler** (`apache-d
 
 PyDolphinScheduler lets you define workflows in Python or YAML and submit them directly to Apache DolphinScheduler's REST API over HTTP/HTTPS via `httpx` (`pydolphinscheduler.client.DolphinClient`).
 
-- **`pydolphinscheduler.client`**: Unified HTTP transport (`DolphinClient`), token/session authentication, and `ApiDialect` for transparent compatibility across DolphinScheduler `v3` (3.2/3.3 `process-definition`) and `v4` (3.4+/dev `workflow-definition`) endpoints.
+- **`pydolphinscheduler.client`**: Unified HTTP transport (`DolphinClient`), token/session authentication, and `ApiDialect` (`DS_3_1`, `DS_3_2`, `DS_3_3`) for transparent compatibility across DolphinScheduler `2.0.0` through `3.4.x` / `dev`.
 - **`pydolphinscheduler.api`**: Typed domain REST API wrappers (`WorkflowAPI`, `ProjectAPI`, `ResourceAPI`, `DatasourceAPI`, `EnvironmentAPI`, `TenantAPI`, `UserAPI`).
 - **`pydolphinscheduler.core`**: Core workflow, task, dependency, parameter, and YAML parser abstractions.
 - **`pydolphinscheduler.tasks`**: Built-in task plugins and the `@task` decorator.
 
-For more details, see the [Architecture](./docs/source/architecture.rst) and [Core Concepts](https://dolphinscheduler.apache.org/python/concept.html) documentation.
+For more details, see the [Architecture](./docs/source/architecture.rst) and [Core Concepts](./docs/source/concept.rst) documentation.
 
 ## Development Environment Setup
 

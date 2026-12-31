@@ -15,8 +15,8 @@
    specific language governing permissions and limitations
    under the License.
 
-Deprecated & Legacy Versions
-============================
+Deprecated
+==========
 
 .. note::
 
@@ -38,9 +38,9 @@ Older releases only worked with specific server versions:
 +--------------------------+----------------------------+-----------------------------------------------+
 | DolphinScheduler Version | PyDolphinScheduler Version | Notes                                         |
 +==========================+============================+===============================================+
-| >= 2.0.0 (up to ``dev``) | >= 4.1.0                   | Current releases, REST API, any server version|
+| >= 2.0.0 (up to ``dev``) | >= 5.0.0                   | Current releases, REST API, any server version|
 +--------------------------+----------------------------+-----------------------------------------------+
-| >= 3.1.5, < 3.2.0        | >= 4.0.4, < 4.1.0          | Legacy Py4J gateway                           |
+| >= 3.1.5, < 3.2.0        | >= 4.0.4, < 5.0.0          | Legacy Py4J gateway                           |
 +--------------------------+----------------------------+-----------------------------------------------+
 | >= 3.1.2, < 3.1.4        | >= 4.0.0, < 4.0.3          | First independent release (Py4J)              |
 +--------------------------+----------------------------+-----------------------------------------------+
@@ -51,10 +51,10 @@ Older releases only worked with specific server versions:
 | 2.0.5 – 2.0.x            | 2.0.5 / 2.0.6              | Before the split (version matched the server) |
 +--------------------------+----------------------------+-----------------------------------------------+
 
-Migrating from 4.0.x (Py4J) to 4.1+
+Migrating from 4.0.x (Py4J) to 5.0+
 -----------------------------------
 
-Releases before ``4.1`` connected through the Py4J ``PythonGateway`` service. From ``4.1`` the SDK
+Releases before ``5.0`` connected through the Py4J ``PythonGateway`` service. From ``5.0`` the SDK
 calls the DolphinScheduler REST API directly, so the gateway is no longer needed.
 
 What changed:
@@ -71,7 +71,7 @@ What changed:
 Configuration mapping:
 
 +---------------------------------------+---------------------------------------+--------------------------------------------+
-| Old Setting (4.0.x)                   | New Setting (4.1+)                    | Notes                                      |
+| Old Setting (4.0.x)                   | New Setting (5.0+)                    | Notes                                      |
 +=======================================+=======================================+============================================+
 | ``java_gateway.address`` /            | ``api.url`` / ``PYDS_API_URL``        | Full base URL, e.g.                        |
 | ``java_gateway.port``                 |                                       | ``http://127.0.0.1:12345/dolphinscheduler``|
