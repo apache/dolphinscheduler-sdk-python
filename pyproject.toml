@@ -94,7 +94,7 @@ style = [
 ]
 doc = [
     "sphinx>=9.2.0; python_version >= '3.13'",
-    "sphinx_rtd_theme>=3.0; python_version >= '3.13'",
+    "pydata-sphinx-theme>=0.16.0; python_version >= '3.13'",
     "sphinx-click>=6.0; python_version >= '3.13'",
     "sphinx-inline-tabs>=2025.12; python_version >= '3.13'",
     "sphinx-copybutton>=0.5.0; python_version >= '3.13'",
