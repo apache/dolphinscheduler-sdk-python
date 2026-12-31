@@ -16,8 +16,8 @@
 #
 
 github:
-  description: Apache DolphinScheduler Python API, aka PyDolphinscheduler.
-  homepage: https://dolphinscheduler.apache.org/python/main
+  description: Official Python SDK for Apache DolphinScheduler (PyDolphinScheduler) — workflow-as-code via Python or YAML over REST API.
+  homepage: https://dolphinscheduler.apache.org/python/index.html
   labels:
     - dolphinscheduler
     - workflow
