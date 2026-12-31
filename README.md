@@ -31,6 +31,15 @@ under the License.
 
 **PyDolphinScheduler** is the official Python SDK for [Apache DolphinScheduler](https://dolphinscheduler.apache.org). It lets you define, schedule, and trigger workflows using Python code or declarative YAML (*workflow-as-code*), communicating directly with DolphinScheduler over its REST API.
 
+> [!IMPORTANT]
+> **Starting with PyDolphinScheduler 5.0.0, workflows are submitted through the DolphinScheduler REST API.**
+>
+> - One release supports **every DolphinScheduler version from 2.0.0 onward** (up to `3.4.x` / `dev`). You do not need to match SDK and server versions.
+> - The SDK detects your server automatically and picks the right `ApiDialect`. Pin it with `api.dialect` only if you want to skip the one-time probe.
+> - Nothing extra is needed on the server: if the API server is reachable, you can submit.
+
+![One SDK for every DolphinScheduler version](./docs/source/_static/unified-rest-support.svg)
+
 ## Highlights
 
 - **Pythonic DAG API & `@task` Decorator**: Define workflows with context managers and `>>` / `<<` operators, or wrap plain Python functions with `@task`.
