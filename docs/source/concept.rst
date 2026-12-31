@@ -245,9 +245,8 @@ re-uploading them, or upload standalone files using ``Resource.create_or_update_
    :doc:`howto/multi-resources` for a multi-file example, or :doc:`resources_plugin/index` to fetch
    scripts directly from Local disk, GitHub, GitLab, S3, or OSS.
 
-Authentication
---------------
+Connecting to the Server
+------------------------
 
-PyDolphinScheduler authenticates with DolphinScheduler's REST API using either an **Access Token**
-(``api.token`` / ``PYDS_API_TOKEN``, recommended for production) or **username/password** session
-login (``api.username`` / ``api.password``). See :doc:`architecture` and :doc:`config` for details.
+Workflows are sent to the DolphinScheduler API server using an Access Token or username/password
+login. See :doc:`config` for settings and :doc:`architecture` for how authentication works.

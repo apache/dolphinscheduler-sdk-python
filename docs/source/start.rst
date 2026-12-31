@@ -25,7 +25,8 @@ Prerequisites
 -------------
 
 - **Python 3.10 or higher** (tested on Python 3.10 through 3.15).
-- **Apache DolphinScheduler 3.2+**, or Docker to spin up a local standalone server.
+- **Apache DolphinScheduler 2.0.0 or later** (any release up to ``3.4.x`` / ``dev``), or Docker to
+  start a local standalone server.
 
 Installing PyDolphinScheduler
 -----------------------------
@@ -166,6 +167,7 @@ Next Steps
 
 - :doc:`tutorial` — Walk through Python API, ``@task`` decorator, and YAML workflow examples line by line.
 - :doc:`architecture` — Understand how ``DolphinClient`` and ``ApiDialect`` talk to the REST API.
+- :doc:`howto/troubleshooting` — Fix connection, authentication, and permission errors.
 - :doc:`concept` — Learn about schedules, execution types, task dependencies, task groups, and resources.
 - :doc:`tasks/index` — Explore all 21+ built-in task types.
 - :doc:`config` — Customize defaults via environment variables or ``config.yaml``.

@@ -35,7 +35,7 @@ under the License.
 
 - **Pythonic DAG API & `@task` Decorator**: Define workflows with context managers and `>>` / `<<` operators, or wrap plain Python functions with `@task`.
 - **Declarative YAML Workflows**: Author workflows in YAML with built-in macros (`$FILE`, `$WORKFLOW`, `$ENV`, `${CONFIG.*}`) and deploy via the CLI.
-- **Direct REST API Client**: Powered by `httpx` with automatic DolphinScheduler version detection (`2.0.0`–`3.4.x` / `dev`) via `ApiDialect` (`3.1` / `3.2` / `3.3`)—no JVM or Py4J required.
+- **One SDK for Every Server Version**: Talks to the DolphinScheduler REST API over HTTP (`httpx`) and automatically adapts to any server from `2.0.0` through `3.4.x` / `dev`.
 - **21+ Built-in Task Types**: Shell, Python, SQL, Hive CLI, Spark, Flink, MapReduce, Kubernetes, HTTP, DataX, MLflow, Switch, Condition, SubWorkflow, and more.
 - **Pluggable Resource Backends**: Load scripts and SQL files from Local disk, GitHub, GitLab, Amazon S3, or Aliyun OSS.
 
@@ -57,7 +57,7 @@ with Workflow(name="hello_world", schedule="0 0 0 * * ? *", start_time="2026-01-
 ### Prerequisites
 
 - Python `>= 3.10` (tested on `3.10`–`3.15`)
-- A running Apache DolphinScheduler server (`2.0.0+`), or Docker for local development
+- A running Apache DolphinScheduler server (`2.0.0` or later), or Docker for local development
 
 ### 1. Install
 
@@ -101,13 +101,9 @@ python tutorial.py
 
 After running the script, open **Project -> Workflow -> Workflow Definition** in the Web UI to inspect the generated DAG and its execution under **Workflow Instance**.
 
-## Version Compatibility
-
-Since November 7, 2022, PyDolphinScheduler has been maintained in this dedicated repository with an independent release cycle. For details on version mapping and breaking changes, see the [Documentation](https://dolphinscheduler.apache.org/python/index.html#version-compatibility) and [UPDATING.md](./UPDATING.md).
-
 ## Documentation
 
-Full documentation—including tutorials, architecture, task references, YAML workflows, and Py4J-to-REST migration—is available at [dolphinscheduler.apache.org/python](https://dolphinscheduler.apache.org/python/index.html). Documentation is built directly from [`docs/source`](./docs/source), so issues and pull requests are always welcome.
+Full documentation—including tutorials, architecture, task references, YAML workflows, and troubleshooting—is available at [dolphinscheduler.apache.org/python](https://dolphinscheduler.apache.org/python/index.html). Documentation is built from [`docs/source`](./docs/source); issues and pull requests are welcome. Upgrading from an older release? See [UPDATING.md](./UPDATING.md).
 
 ## Contributing
 
