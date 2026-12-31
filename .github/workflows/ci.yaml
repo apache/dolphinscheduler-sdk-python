@@ -147,9 +147,10 @@ jobs:
         # - `apache/dolphinscheduler-standalone-server` images on Docker Hub start at `3.0.0-alpha`
         #   (there are no official standalone-server Docker images for 2.0.x), so `3.0.6` is the earliest
         #   runnable standalone image in CI; 2.0.x shares the same `DS_3_1` dialect and is covered by unit tests.
-        # - We pin `3.3.1` instead of `3.3.2` because the official `3.3.2` standalone Docker image is missing
-        #   `/opt/dolphinscheduler/plugins/` and fails with `Cannot find TaskChannel for : SHELL`.
-        ds-version: ['3.0.6', '3.1.9', '3.2.2', '3.3.1', '3.4.3', 'dev']
+        # - Official `3.3.x` standalone Docker images were built with `-Pdocker,release` (`build.plugins.skip=true`),
+        #   so `/opt/dolphinscheduler/plugins/` is empty out of the box; the step below installs the required
+        #   storage/task plugins for `3.3.2` before running tests.
+        ds-version: ['3.0.6', '3.1.9', '3.2.2', '3.3.2', '3.4.3', 'dev']
     # On PR [run-it] runs, keep all 5 released versions strictly required while treating `dev` as non-blocking;
     # on daily `schedule`, require `dev` to pass as well so upstream breaking changes surface immediately.
     continue-on-error: ${{ matrix.ds-version == 'dev' && github.event_name != 'schedule' }}
@@ -161,6 +162,34 @@ jobs:
       - name: Pull Dolphinscheduler Standalone Image
         run: |
           docker pull apache/dolphinscheduler-standalone-server:${{ matrix.ds-version }}
+      - name: Install Plugins for DS 3.3.x Image
+        if: startsWith(matrix.ds-version, '3.3.')
+        run: |
+          VER="${{ matrix.ds-version }}"
+          IMG="apache/dolphinscheduler-standalone-server:${VER}"
+          BASE="https://repo1.maven.org/maven2/org/apache/dolphinscheduler"
+          CID=$(docker run -d --entrypoint bash "$IMG" -c "
+            set -e
+            mkdir -p /opt/dolphinscheduler/plugins/storage-plugins /opt/dolphinscheduler/plugins/task-plugins
+            curl -fsSL \"${BASE}/dolphinscheduler-storage-hdfs/${VER}/dolphinscheduler-storage-hdfs-${VER}-shade.jar\" \
+              -o \"/opt/dolphinscheduler/plugins/storage-plugins/dolphinscheduler-storage-hdfs-${VER}-shade.jar\"
+            for task in shell python sagemaker openmldb dvc mlflow; do
+              art=\"dolphinscheduler-task-\${task}\"
+              curl -fsSL \"${BASE}/\${art}/${VER}/\${art}-${VER}-shade.jar\" \
+                -o \"/opt/dolphinscheduler/plugins/task-plugins/\${art}-${VER}-shade.jar\"
+            done
+          ")
+          EXIT_CODE=$(docker wait "$CID")
+          docker logs "$CID"
+          if [ "$EXIT_CODE" -ne 0 ]; then
+            docker rm "$CID"
+            exit "$EXIT_CODE"
+          fi
+          docker commit \
+            --change='ENTRYPOINT ["/__cacert_entrypoint.sh"]' \
+            --change='CMD ["/bin/bash", "/opt/dolphinscheduler/standalone-server/bin/start.sh"]' \
+            "$CID" "$IMG"
+          docker rm "$CID"
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
