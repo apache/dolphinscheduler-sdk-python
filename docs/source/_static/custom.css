@@ -95,6 +95,27 @@ html[data-theme="dark"] {
   width: auto;
 }
 
+/* Keep search input natural width & monochrome local icon links aligned with GitHub icon */
+.bd-header .search-button-field {
+  width: auto;
+  min-width: fit-content;
+}
+
+.navbar-icon-links .icon-link-image {
+  height: 1.15rem;
+  width: auto;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.navbar-icon-links a:hover .icon-link-image {
+  opacity: 1;
+}
+
+html[data-theme="dark"] .navbar-icon-links .icon-link-image {
+  filter: brightness(0) invert(0.85);
+}
+
 /* Wide-screen / large-monitor optimization */
 .bd-page-width {
   max-width: 100rem;
@@ -176,7 +197,26 @@ html[data-theme="dark"] table.docutils thead th {
   border-radius: 8px;
 }
 
-/* Inline tabs alignment with primary color */
+/* Inline tabs: stack content below tabs with clean spacing */
+.tab-set {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tab-set > .tab-content {
+  flex: 0 0 100%;
+  width: 100%;
+  padding-top: 0.75rem;
+  box-shadow: 0 -0.0625rem var(--pst-color-border);
+}
+
+.tab-content > [class^="highlight-"]:first-child .highlight,
+.tab-content > [class^="highlight-"]:first-child .highlight pre {
+  border-top: 1px solid var(--pst-color-border);
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
 .tab-label {
   font-weight: 500;
 }

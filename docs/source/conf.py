@@ -92,6 +92,7 @@ autosectionlabel_prefix_document = True
 #
 html_theme = "pydata_sphinx_theme"
 html_title = f"PyDolphinScheduler {release}"
+html_favicon = "_static/favicon.svg"
 
 html_theme_options = {
     "logo": {
@@ -99,7 +100,7 @@ html_theme_options = {
         "image_dark": "_static/logo_dark.svg",
     },
     "navbar_align": "left",
-    "navbar_end": ["search-button", "theme-switcher", "navbar-icon-links"],
+    "navbar_end": ["theme-switcher", "navbar-icon-links"],
     "header_links_before_dropdown": 6,
     "show_nav_level": 2,
     "navigation_depth": 3,
@@ -107,12 +108,6 @@ html_theme_options = {
     "collapse_navigation": False,
     "navigation_with_keys": True,
     "icon_links": [
-        {
-            "name": "Apache DolphinScheduler",
-            "url": "https://dolphinscheduler.apache.org",
-            "icon": "fa-solid fa-house",
-            "type": "fontawesome",
-        },
         {
             "name": "GitHub",
             "url": "https://github.com/apache/dolphinscheduler-sdk-python",
@@ -122,14 +117,21 @@ html_theme_options = {
         {
             "name": "PyPI",
             "url": "https://pypi.org/project/apache-dolphinscheduler/",
-            "icon": "fa-brands fa-python",
-            "type": "fontawesome",
+            "icon": "_static/pypi-icon.svg",
+            "type": "local",
+        },
+        {
+            "name": "Apache DolphinScheduler",
+            "url": "https://dolphinscheduler.apache.org",
+            "icon": "_static/ds-icon.svg",
+            "type": "local",
         },
     ],
     "pygments_light_style": "tango",
     "pygments_dark_style": "github-dark",
     "footer_start": ["copyright"],
-    "footer_end": ["sphinx-version", "theme-version"],
+    "footer_center": ["sphinx-version"],
+    "footer_end": ["theme-version"],
 }
 
 # Add any paths that contain custom static files (such as style sheets) here,
