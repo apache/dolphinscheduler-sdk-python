@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -56,6 +57,19 @@ def supported_task_types() -> set[str] | None:
         return client.get_supported_task_types()
 
 
+def _run_example_cli(example_name: str) -> None:
+    """Run a built-in example in an isolated subprocess via the CLI."""
+    pyds_cli = shutil.which("pydolphinscheduler") or str(Path(sys.executable).with_name("pydolphinscheduler"))
+    res = subprocess.run(
+        [pyds_cli, "example", "run", example_name],
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        tail = "\n".join(res.stderr.splitlines()[-15:])
+        raise RuntimeError(f"Run example {example_name} failed:\n{tail}")
+
+
 @pytest.mark.parametrize(
     "example_path",
     [path for path in path_example.iterdir() if path.is_file() and path.stem not in ignore_exec_examples],
@@ -68,27 +82,10 @@ def test_exec_white_list_example(example_path: Path, supported_task_types: set[s
     if supported_task_types is None and example_path.stem in DS_3_0_UNSUPPORTED_EXAMPLES:
         pytest.skip(f"{example_path.stem} requires DolphinScheduler >= 3.1")
 
-    res = subprocess.run(
-        [sys.executable, str(example_path)],
-        capture_output=True,
-        text=True,
-    )
-    if res.returncode != 0:
-        tail = "\n".join(res.stderr.splitlines()[-15:])
-        raise RuntimeError(f"Run example {example_path.stem} failed:\n{tail}")
+    _run_example_cli(example_path.stem)
 
 
 def test_exec_multiple_times():
     """Test whether process definition can be executed more than one times."""
-    tutorial_path = path_example.joinpath("tutorial.py")
-    time = 0
-    while time < 3:
-        res = subprocess.run(
-            [sys.executable, str(tutorial_path)],
-            capture_output=True,
-            text=True,
-        )
-        if res.returncode != 0:
-            tail = "\n".join(res.stderr.splitlines()[-15:])
-            raise RuntimeError(f"Run example {tutorial_path.stem} failed:\n{tail}")
-        time += 1
+    for _ in range(3):
+        _run_example_cli("tutorial")
