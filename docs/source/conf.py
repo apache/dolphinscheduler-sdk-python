@@ -63,7 +63,6 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.viewcode",
     "sphinx.ext.autosectionlabel",
-    "sphinx_rtd_theme",
     # Documenting command line interface
     "sphinx_click.ext",
     # Add inline tabbed content
@@ -91,9 +90,53 @@ autosectionlabel_prefix_document = True
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = "sphinx_rtd_theme"
+html_theme = "pydata_sphinx_theme"
+html_title = f"PyDolphinScheduler {release}"
+
+html_theme_options = {
+    "logo": {
+        "image_light": "_static/logo_light.svg",
+        "image_dark": "_static/logo_dark.svg",
+    },
+    "navbar_align": "left",
+    "navbar_end": ["search-button", "theme-switcher", "navbar-icon-links"],
+    "header_links_before_dropdown": 6,
+    "show_nav_level": 2,
+    "navigation_depth": 3,
+    "show_toc_level": 2,
+    "collapse_navigation": False,
+    "navigation_with_keys": True,
+    "icon_links": [
+        {
+            "name": "Apache DolphinScheduler",
+            "url": "https://dolphinscheduler.apache.org",
+            "icon": "fa-solid fa-house",
+            "type": "fontawesome",
+        },
+        {
+            "name": "GitHub",
+            "url": "https://github.com/apache/dolphinscheduler-sdk-python",
+            "icon": "fa-brands fa-github",
+            "type": "fontawesome",
+        },
+        {
+            "name": "PyPI",
+            "url": "https://pypi.org/project/apache-dolphinscheduler/",
+            "icon": "fa-brands fa-python",
+            "type": "fontawesome",
+        },
+    ],
+    "pygments_light_style": "tango",
+    "pygments_dark_style": "github-dark",
+    "footer_start": ["copyright"],
+    "footer_end": ["sphinx-version", "theme-version"],
+}
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
+html_css_files = ["custom.css"]
+html_sidebars = {
+    "index": [],
+}

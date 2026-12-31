@@ -77,45 +77,14 @@ validation on ``3.1.0+``)—without requiring the legacy Py4J ``PythonGateway`` 
 
 .. toctree::
    :maxdepth: 2
-   :caption: Getting Started
+   :caption: Documentation
 
-   start
-   tutorial
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Core Concepts
-
-   architecture
-   concept
-   parameters
-   yaml_workflow
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Task Types
-
+   getting_started
+   core_concepts
    tasks/index
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Resource Plugins
-
    resources_plugin/index
-
-.. toctree::
-   :maxdepth: 2
-   :caption: How-To Guides
-
    howto/index
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Reference
-
-   config
-   cli
-   api
+   reference
 
 Indices and tables
 ==================
