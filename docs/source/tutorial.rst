@@ -214,11 +214,11 @@ Defining a workflow in Python is local until you send it to the DolphinScheduler
         name: "tutorial"
         run: true
 
-Run the script from your terminal:
+Run the built-in ``tutorial`` example directly from your terminal (or run your own script with ``python tutorial.py``):
 
 .. code-block:: bash
 
-   python tutorial.py
+   pydolphinscheduler example run tutorial
 
 Resulting DAG
 -------------
