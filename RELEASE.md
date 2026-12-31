@@ -24,7 +24,7 @@ and we also publish Python packages to [PyPI](#release-to-pypi) for convenience.
 
 ## Prepare
 
-* Update the supported DolphinScheduler version table in `docs/source/index.rst` if needed.
+* If the supported DolphinScheduler range or `ApiDialect` milestones changed, update `docs/source/architecture.rst`, `docs/source/start.rst`, and `README.md`.
 * Cherry-pick any required backward-compatibility commits into [4.0.x](https://github.com/apache/dolphinscheduler-sdk-python/tree/4.0.x) (starting from commit `3a8a4e31`).
 * Check for commits that depend on unreleased `apache/dolphinscheduler` changes (see [dep-main-repo PRs](https://github.com/apache/dolphinscheduler-sdk-python/pulls?q=is%3Apr+is%3Aclosed+label%3Adep-main-repo)) and revert any that have not yet been released.
 * Run all checks and integration tests locally against a running DolphinScheduler server:

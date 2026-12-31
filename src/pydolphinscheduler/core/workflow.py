@@ -85,13 +85,11 @@ class Workflow(Base):
     :param timeout: Timeout attribute for task, in minutes. Task is consider as timed out task when the
         running time of a task exceeds than this value. when data type is :class:`datetime.timedelta` will
         be converted to int(in minutes). default ``0``
-    :param user: The user for current workflow. Will create a new one if it do not exists. If your
-        parameter ``project`` already exists but project's create do not belongs to ``user``, will grant
-        ``project`` to ``user`` automatically.
+    :param user: The user for current workflow. The user must already exist on the DolphinScheduler
+        server, it is not created automatically.
     :param project: The project for current workflow. You could see the workflow in this project
-        thought Web UI after it :func:`submit` or :func:`run`. It will create a new project belongs to
-        ``user`` if it does not exists. And when ``project`` exists but project's create do not belongs
-        to ``user``, will grant `project` to ``user`` automatically.
+        through Web UI after it :func:`submit` or :func:`run`. The project is created automatically
+        if it does not exist.
     :param resource_list: Resource files required by the current workflow.You can create and modify
         resource files from this field. When the workflow is submitted, these resource files are
         also submitted along with it.

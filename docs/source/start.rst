@@ -25,18 +25,13 @@ Prerequisites
 -------------
 
 - **Python 3.10 or higher** (tested on Python 3.10 through 3.15).
-- **Apache DolphinScheduler 3.2+**, or Docker to spin up a local standalone server.
+- **Apache DolphinScheduler 2.0.0 or later** (any release up to ``3.4.x`` / ``dev``), or Docker to
+  start a local standalone server.
 
 Installing PyDolphinScheduler
 -----------------------------
 
 Install the latest stable release from PyPI using ``pip`` or ``uv``:
-
-.. tab:: pip
-
-   .. code-block:: bash
-
-      python -m pip install apache-dolphinscheduler
 
 .. tab:: uv
 
@@ -44,27 +39,17 @@ Install the latest stable release from PyPI using ``pip`` or ``uv``:
 
       uv add apache-dolphinscheduler
 
+.. tab:: pip
+
+   .. code-block:: bash
+
+      python -m pip install apache-dolphinscheduler
+
 Verify the installation by checking the CLI version:
 
 .. code-block:: bash
 
    pydolphinscheduler version
-
-Optional Resource Plugin Extras
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Cloud resource plugins use optional dependencies so the core package stays lightweight. Install only
-the backends you need:
-
-.. code-block:: bash
-
-   # Install individual cloud backends
-   python -m pip install "apache-dolphinscheduler[s3]"
-   python -m pip install "apache-dolphinscheduler[oss]"
-   python -m pip install "apache-dolphinscheduler[gitlab]"
-
-   # Or install all optional resource plugin dependencies
-   python -m pip install "apache-dolphinscheduler[all]"
 
 Install from Source (Development)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -166,6 +151,7 @@ Next Steps
 
 - :doc:`tutorial` — Walk through Python API, ``@task`` decorator, and YAML workflow examples line by line.
 - :doc:`architecture` — Understand how ``DolphinClient`` and ``ApiDialect`` talk to the REST API.
+- :doc:`howto/troubleshooting` — Fix connection, authentication, and permission errors.
 - :doc:`concept` — Learn about schedules, execution types, task dependencies, task groups, and resources.
 - :doc:`tasks/index` — Explore all 21+ built-in task types.
 - :doc:`config` — Customize defaults via environment variables or ``config.yaml``.

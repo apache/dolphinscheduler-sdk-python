@@ -17,7 +17,13 @@ specific language governing permissions and limitations
 under the License.
 -->
 
-# PyDolphinScheduler
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/source/_static/logo_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/source/_static/logo_light.svg">
+    <img alt="PyDolphinScheduler" src="./docs/source/_static/logo_light.svg" width="260">
+  </picture>
+</p>
 
 [![PyPi Version](https://img.shields.io/pypi/v/apache-dolphinscheduler.svg?style=flat-square&logo=PyPi)](https://pypi.org/project/apache-dolphinscheduler/)
 [![PyPi Python Versions](https://img.shields.io/pypi/pyversions/apache-dolphinscheduler.svg?style=flat-square&logo=python)](https://pypi.org/project/apache-dolphinscheduler/)
@@ -31,11 +37,20 @@ under the License.
 
 **PyDolphinScheduler** is the official Python SDK for [Apache DolphinScheduler](https://dolphinscheduler.apache.org). It lets you define, schedule, and trigger workflows using Python code or declarative YAML (*workflow-as-code*), communicating directly with DolphinScheduler over its REST API.
 
+> [!IMPORTANT]
+> **Starting with PyDolphinScheduler 5.0.0, workflows are submitted through the DolphinScheduler REST API.**
+>
+> - One release supports **every DolphinScheduler version from 2.0.0 onward** (up to `3.4.x` / `dev`). You do not need to match SDK and server versions.
+> - The SDK detects your server automatically and picks the right `ApiDialect`. Pin it with `api.dialect` only if you want to skip the one-time probe.
+> - Nothing extra is needed on the server: if the API server is reachable, you can submit.
+
+![One SDK for every DolphinScheduler version](./docs/source/_static/unified-rest-support.svg)
+
 ## Highlights
 
 - **Pythonic DAG API & `@task` Decorator**: Define workflows with context managers and `>>` / `<<` operators, or wrap plain Python functions with `@task`.
 - **Declarative YAML Workflows**: Author workflows in YAML with built-in macros (`$FILE`, `$WORKFLOW`, `$ENV`, `${CONFIG.*}`) and deploy via the CLI.
-- **Direct REST API Client**: Powered by `httpx` with automatic DolphinScheduler version detection (`2.0.0`–`3.4.x` / `dev`) via `ApiDialect` (`3.1` / `3.2` / `3.3`)—no JVM or Py4J required.
+- **One SDK for Every Server Version**: Talks to the DolphinScheduler REST API over HTTP (`httpx`) and automatically adapts to any server from `2.0.0` through `3.4.x` / `dev`.
 - **21+ Built-in Task Types**: Shell, Python, SQL, Hive CLI, Spark, Flink, MapReduce, Kubernetes, HTTP, DataX, MLflow, Switch, Condition, SubWorkflow, and more.
 - **Pluggable Resource Backends**: Load scripts and SQL files from Local disk, GitHub, GitLab, Amazon S3, or Aliyun OSS.
 
@@ -57,7 +72,7 @@ with Workflow(name="hello_world", schedule="0 0 0 * * ? *", start_time="2026-01-
 ### Prerequisites
 
 - Python `>= 3.10` (tested on `3.10`–`3.15`)
-- A running Apache DolphinScheduler server (`2.0.0+`), or Docker for local development
+- A running Apache DolphinScheduler server (`2.0.0` or later), or Docker for local development
 
 ### 1. Install
 
@@ -101,13 +116,9 @@ python tutorial.py
 
 After running the script, open **Project -> Workflow -> Workflow Definition** in the Web UI to inspect the generated DAG and its execution under **Workflow Instance**.
 
-## Version Compatibility
-
-Since November 7, 2022, PyDolphinScheduler has been maintained in this dedicated repository with an independent release cycle. For details on version mapping and breaking changes, see the [Documentation](https://dolphinscheduler.apache.org/python/index.html#version-compatibility) and [UPDATING.md](./UPDATING.md).
-
 ## Documentation
 
-Full documentation—including tutorials, architecture, task references, YAML workflows, and Py4J-to-REST migration—is available at [dolphinscheduler.apache.org/python](https://dolphinscheduler.apache.org/python/index.html). Documentation is built directly from [`docs/source`](./docs/source), so issues and pull requests are always welcome.
+Full documentation—including tutorials, architecture, task references, YAML workflows, and troubleshooting—is available at [dolphinscheduler.apache.org/python](https://dolphinscheduler.apache.org/python/index.html). Documentation is built from [`docs/source`](./docs/source); issues and pull requests are welcome. Upgrading from an older release? See [UPDATING.md](./UPDATING.md).
 
 ## Contributing
 
