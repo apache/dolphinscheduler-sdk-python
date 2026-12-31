@@ -89,7 +89,7 @@ def depend_func():
 with Workflow(
     name="tutorial_decorator",
     schedule="0 0 0 * * ? *",
-    start_time="2021-01-01",
+    start_time="2028-01-01",
 ) as workflow:
     # [end workflow_declare]
 

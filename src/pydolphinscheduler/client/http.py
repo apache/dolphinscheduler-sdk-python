@@ -28,8 +28,11 @@ import httpx
 
 from pydolphinscheduler import configuration
 from pydolphinscheduler.client.dialect import (
-    V3_DIALECT,
+    DS_3_1,
+    DS_3_2,
+    DS_3_3,
     ApiDialect,
+    dialect_for_version,
     resolve_dialect,
 )
 from pydolphinscheduler.exceptions import (
@@ -68,8 +71,12 @@ class DolphinClient:
         self.password = password if password is not None else configuration.API_PASSWORD
         self.timeout = timeout if timeout is not None else configuration.API_TIMEOUT
         self.verify_ssl = verify_ssl if verify_ssl is not None else configuration.API_VERIFY_SSL
-        self.dialect_mode = (dialect or configuration.API_DIALECT or "auto").lower()
+        self.dialect_mode = (dialect or configuration.API_DIALECT or "auto").strip().lower()
         self.dialect: ApiDialect = resolve_dialect(self.dialect_mode)
+        self._dialect_detected: bool = self.dialect_mode not in ("auto", "")
+        self._server_version: str | None = None
+        self._supported_task_types: set[str] | None = None
+        self._supported_task_types_loaded: bool = False
 
         self._http_client = http_client
         self._owns_client = http_client is None
@@ -200,6 +207,88 @@ class DolphinClient:
             resp = self.http.request(method, path, **req_kwargs)
         return self._parse_response(resp)
 
+    @property
+    def server_version(self) -> str | None:
+        """Return detected DolphinScheduler server version if available."""
+        return self._server_version
+
+    def ensure_dialect(self) -> ApiDialect:
+        """Detect and cache the target DolphinScheduler API dialect once."""
+        if self._dialect_detected:
+            return self.dialect
+
+        try:
+            product_info = self.request("GET", "/ui-plugins/query-product-info")
+        except PyDSAuthException:
+            raise
+        except (PyDSNotFoundException, PyDSApiException):
+            pass
+        else:
+            if isinstance(product_info, dict) and product_info.get("version"):
+                self._server_version = str(product_info["version"])
+                try:
+                    self.dialect = dialect_for_version(self._server_version)
+                except ValueError:
+                    logger.warning(
+                        "Unrecognized DolphinScheduler server version %r; using 3.3+ dialect.",
+                        self._server_version,
+                    )
+                    self.dialect = DS_3_3
+            else:
+                self.dialect = DS_3_3
+            self._dialect_detected = True
+            return self.dialect
+
+        # Fallback probe for DS <= 3.2.2 where /ui-plugins/query-product-info does not exist.
+        try:
+            self.request("GET", "/resources/list", params={"type": "FILE"})
+            self.dialect = DS_3_1
+        except PyDSAuthException:
+            raise
+        except PyDSApiException as exc:
+            if exc.status_code == 400:
+                self.dialect = DS_3_2
+            else:
+                logger.warning(
+                    "Unexpected status %s while probing /resources/list; assuming 3.2 dialect.",
+                    exc.status_code,
+                )
+                self.dialect = DS_3_2
+        except PyDSNotFoundException:
+            logger.warning("/resources/list returned 404 during dialect probe; assuming 3.2 dialect.")
+            self.dialect = DS_3_2
+
+        self._dialect_detected = True
+        return self.dialect
+
+    def get_supported_task_types(self) -> set[str] | None:
+        """Query and cache supported task types from the server (DS 3.1.0+), or None if unavailable."""
+        if self._supported_task_types_loaded:
+            return self._supported_task_types
+
+        try:
+            items = self.request("GET", "/favourite/taskTypes")
+        except PyDSAuthException:
+            raise
+        except (PyDSNotFoundException, PyDSApiException):
+            self._supported_task_types = None
+            self._supported_task_types_loaded = True
+            return None
+
+        task_types: set[str] = set()
+        if isinstance(items, list):
+            for item in items:
+                if isinstance(item, dict):
+                    # DS 3.1.x FavTaskDto uses `taskName` for task type and `taskType` for category;
+                    # DS 3.2+ renamed them to `taskType` and `taskCategory`.
+                    raw_type = item.get("taskName") or item.get("taskType")
+                    if raw_type:
+                        task_types.add(str(raw_type).strip().upper())
+
+        self._supported_task_types = task_types or None
+        self._supported_task_types_loaded = True
+        return self._supported_task_types
+
     def request_with_dialect(
         self,
         method: str,
@@ -208,25 +297,14 @@ class DolphinClient:
         params_fn: Callable[[ApiDialect], dict[str, Any] | None] | None = None,
         data_fn: Callable[[ApiDialect], dict[str, Any] | None] | None = None,
     ) -> Any:
-        """Send a request using the active dialect, falling back to v3 on 404 in auto mode."""
-        try:
-            return self.request(
-                method,
-                path_fn(self.dialect),
-                params=params_fn(self.dialect) if params_fn else None,
-                data=data_fn(self.dialect) if data_fn else None,
-            )
-        except PyDSNotFoundException:
-            if self.dialect_mode == "auto" and self.dialect.name != V3_DIALECT.name:
-                logger.info("v4 endpoint returned 404; switching API dialect to v3 compatibility mode.")
-                self.dialect = V3_DIALECT
-                return self.request(
-                    method,
-                    path_fn(self.dialect),
-                    params=params_fn(self.dialect) if params_fn else None,
-                    data=data_fn(self.dialect) if data_fn else None,
-                )
-            raise
+        """Send a request using the detected or configured API dialect."""
+        dialect = self.ensure_dialect()
+        return self.request(
+            method,
+            path_fn(dialect),
+            params=params_fn(dialect) if params_fn else None,
+            data=data_fn(dialect) if data_fn else None,
+        )
 
     @cached_property
     def projects(self):

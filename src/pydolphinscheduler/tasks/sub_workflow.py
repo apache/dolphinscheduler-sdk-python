@@ -19,6 +19,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from pydolphinscheduler.client.dialect import DS_3_3, ApiDialect
 from pydolphinscheduler.constants import TaskType
 from pydolphinscheduler.core.task import BatchTask
 from pydolphinscheduler.exceptions import PyDSWorkflowNotAssignException
@@ -32,6 +35,31 @@ class SubWorkflow(BatchTask):
     def __init__(self, name: str, workflow_name: str, *args, **kwargs):
         super().__init__(name, TaskType.SUB_WORKFLOW, *args, **kwargs)
         self.workflow_name = workflow_name
+
+    @property
+    def _active_dialect(self) -> ApiDialect:
+        if self.workflow is not None:
+            return self.workflow.client.dialect
+        return DS_3_3
+
+    @property
+    def task_type(self) -> str:
+        """Return version-appropriate task type (``SUB_PROCESS`` on <=3.2, ``SUB_WORKFLOW`` on 3.3+)."""
+        return self._active_dialect.sub_workflow_task_type
+
+    @task_type.setter
+    def task_type(self, value: str) -> None:
+        self._task_type = value
+
+    @property
+    def task_params(self) -> dict[str, Any]:
+        """Return task parameters with version-appropriate sub-workflow code key."""
+        params = super().task_params
+        code_key = self._active_dialect.sub_workflow_code_param
+        if code_key != "workflowDefinitionCode" and "workflowDefinitionCode" in params:
+            params = dict(params)
+            params[code_key] = params.pop("workflowDefinitionCode")
+        return params
 
     @property
     def workflow_definition_code(self) -> str:

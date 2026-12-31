@@ -19,7 +19,14 @@
 
 from __future__ import annotations
 
-from pydolphinscheduler.client.dialect import V3_DIALECT, V4_DIALECT, ApiDialect
+from pydolphinscheduler.client.dialect import (
+    DS_3_1,
+    DS_3_2,
+    DS_3_3,
+    ApiDialect,
+    dialect_for_version,
+    resolve_dialect,
+)
 from pydolphinscheduler.client.http import DolphinClient
 
 _default_client: DolphinClient | None = None
@@ -43,9 +50,12 @@ def reset_default_client() -> None:
 
 __all__ = [
     "ApiDialect",
+    "DS_3_1",
+    "DS_3_2",
+    "DS_3_3",
     "DolphinClient",
-    "V3_DIALECT",
-    "V4_DIALECT",
+    "dialect_for_version",
     "get_default_client",
     "reset_default_client",
+    "resolve_dialect",
 ]

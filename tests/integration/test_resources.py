@@ -20,11 +20,13 @@
 import pytest
 
 from pydolphinscheduler.core.resource import Resource
+from pydolphinscheduler.exceptions import PyDSApiException
 from pydolphinscheduler.models.user import User
 from tests.testing.constants import UNIT_TEST_TENANT, UNIT_TEST_USER_NAME
 
 name = "unittest_resource.txt"
 content = "unittest_resource_content"
+_storage_disabled = False
 
 
 @pytest.fixture(scope="module")
@@ -46,8 +48,15 @@ def tmp_user():
 
 def test_create_or_update(tmp_user):
     """Test create or update resource via REST API."""
+    global _storage_disabled
     resource = Resource(name=name, content=content, user_name=UNIT_TEST_USER_NAME)
-    resource.create_or_update_resource()
+    try:
+        resource.create_or_update_resource()
+    except PyDSApiException as exc:
+        if "storage not startup" in str(exc).lower():
+            _storage_disabled = True
+            pytest.skip("Resource storage is not enabled on this DolphinScheduler standalone image")
+        raise
     result = resource.get_info_from_database()
     assert result is not None and isinstance(result, dict)
     assert result.get("name") == name
@@ -55,6 +64,8 @@ def test_create_or_update(tmp_user):
 
 def test_get_resource_info(tmp_user):
     """Test get resource info via REST API."""
+    if _storage_disabled:
+        pytest.skip("Resource storage is not enabled on this DolphinScheduler standalone image")
     resource = Resource(name=name, user_name=UNIT_TEST_USER_NAME)
     result = resource.get_info_from_database()
     assert result is not None and isinstance(result, dict)

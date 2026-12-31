@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from pydolphinscheduler.exceptions import PyDSAuthException, PyDSNotFoundException
+from pydolphinscheduler.exceptions import PyDSApiException, PyDSAuthException, PyDSNotFoundException
 
 if TYPE_CHECKING:
     from pydolphinscheduler.client.http import DolphinClient
@@ -53,7 +53,7 @@ class ProjectAPI:
             for res_type, res_key in (("WORKER_GROUP", "default"), ("TENANT", "-1")):
                 try:
                     self.grant_resource(project_code, res_type, res_key)
-                except (PyDSNotFoundException, PyDSAuthException):
+                except (PyDSNotFoundException, PyDSAuthException, PyDSApiException):
                     pass
         return project
 
@@ -81,12 +81,22 @@ class ProjectAPI:
             return project
         return self.create(name, description)
 
-    def update(self, code: int, name: str, description: str | None = None) -> Any:
+    def update(
+        self,
+        code: int,
+        name: str,
+        description: str | None = None,
+        user_name: str | None = None,
+    ) -> Any:
         """Update an existing project."""
         return self.client.request(
             "PUT",
             f"/projects/{code}",
-            data={"projectName": name, "description": description or ""},
+            data={
+                "projectName": name,
+                "description": description or "",
+                "userName": user_name or self.client.username or "admin",
+            },
         )
 
     def delete(self, code: int) -> Any:

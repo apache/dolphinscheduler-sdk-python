@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+from logging import getLogger
 from typing import TYPE_CHECKING, Any
 
 from pydolphinscheduler.exceptions import (
@@ -29,6 +30,8 @@ from pydolphinscheduler.exceptions import (
 
 if TYPE_CHECKING:
     from pydolphinscheduler.client.http import DolphinClient
+
+logger = getLogger(__name__)
 
 
 def _normalize_release_state(release_state: int | str | None) -> str:
@@ -58,6 +61,32 @@ class WorkflowAPI:
     def __init__(self, client: DolphinClient):
         self.client = client
 
+    def _resolve_tenant_code(self, tenant_code: str, fallback_tenant: str) -> str:
+        """Resolve a valid tenantCode when the dialect rejects or ignores 'default'."""
+        if tenant_code != "default":
+            return tenant_code
+        try:
+            current_user = self.client.users.get_current() or {}
+            user_tenant_id = current_user.get("tenantId") or 0
+            tenants = self.client.tenants.list_all()
+            if user_tenant_id > 0:
+                for t in tenants:
+                    if t.get("id") == user_tenant_id and t.get("tenantCode"):
+                        return str(t["tenantCode"])
+            for t in tenants:
+                code = t.get("tenantCode")
+                if code and code != "default":
+                    return str(code)
+            created = self.client.tenants.create(
+                fallback_tenant,
+                "default tenant for pydolphinscheduler",
+            )
+            if isinstance(created, dict) and created.get("tenantCode"):
+                return str(created["tenantCode"])
+            return fallback_tenant
+        except (PyDSAuthException, PyDSNotFoundException, PyDSApiException):
+            return tenant_code
+
     def get_by_name(self, project_code: int, name: str) -> dict[str, Any] | None:
         """Query workflow DagData by name, returning None if it does not exist."""
         try:
@@ -68,7 +97,28 @@ class WorkflowAPI:
             )
         except PyDSAuthException:
             raise
-        except (PyDSNotFoundException, PyDSApiException):
+        except PyDSNotFoundException:
+            return None
+        except PyDSApiException as exc:
+            logger.warning("get_by_name(%s, %s) returned API error: %s", project_code, name, exc)
+            if not self.client.ensure_dialect().query_by_name_requires_tenant:
+                return None
+            try:
+                page = self.client.request_with_dialect(
+                    "GET",
+                    lambda d: f"/projects/{project_code}/{d.workflow_definition_path}",
+                    params_fn=lambda _d: {"searchVal": name, "pageNo": 1, "pageSize": 100},
+                )
+                items = page.get("totalList", []) if isinstance(page, dict) else (page or [])
+                for item in items:
+                    if item.get("name") == name and item.get("code") is not None:
+                        wf_code = item["code"]
+                        return self.client.request_with_dialect(
+                            "GET",
+                            lambda d: f"/projects/{project_code}/{d.workflow_definition_path}/{wf_code}",
+                        )
+            except (PyDSNotFoundException, PyDSApiException):
+                pass
             return None
 
     def gen_task_codes(self, project_code: int, gen_num: int = 1) -> list[int]:
@@ -195,6 +245,10 @@ class WorkflowAPI:
         project = self.client.projects.get_or_create(project_name)
         project_code = project["code"]
 
+        dialect = self.client.ensure_dialect()
+        if dialect.fallback_tenant_code:
+            tenant_code = self._resolve_tenant_code(tenant_code, dialect.fallback_tenant_code)
+
         exec_type = (execution_type or "PARALLEL").upper()
         target_release = _normalize_release_state(release_state)
 
@@ -207,7 +261,7 @@ class WorkflowAPI:
             self.client.request_with_dialect(
                 "PUT",
                 lambda d: f"/projects/{project_code}/{d.workflow_definition_path}/{wf_code}",
-                data_fn=lambda _d: {
+                data_fn=lambda d: {
                     "name": name,
                     "description": description,
                     "globalParams": global_params,
@@ -216,13 +270,14 @@ class WorkflowAPI:
                     "taskDefinitionJson": task_definition_json,
                     "executionType": exec_type,
                     "releaseState": "OFFLINE",
+                    **({"tenantCode": tenant_code} if d.workflow_requires_tenant else {}),
                 },
             )
         else:
             created = self.client.request_with_dialect(
                 "POST",
                 lambda d: f"/projects/{project_code}/{d.workflow_definition_path}",
-                data_fn=lambda _d: {
+                data_fn=lambda d: {
                     "name": name,
                     "description": description,
                     "globalParams": global_params,
@@ -231,6 +286,7 @@ class WorkflowAPI:
                     "taskDefinitionJson": task_definition_json,
                     "otherParamsJson": other_params_json,
                     "executionType": exec_type,
+                    **({"tenantCode": tenant_code} if d.workflow_requires_tenant else {}),
                 },
             )
             wf_code = created["code"]

@@ -65,6 +65,7 @@ def test_update_project():
     )
     project_ = Project.get_project_by_name(user="test-name", name="test-name-updated")
     assert project_.description == "test-description-updated"
+    project_.delete(user="test-name")
 
 
 def test_delete_project():

@@ -49,7 +49,7 @@ expects = [
         "api.password": ("dolphinscheduler123", "new-pwd"),
         "api.timeout": (30, 60),
         "api.verify_ssl": (True, False),
-        "api.dialect": ("auto", "v3"),
+        "api.dialect": ("auto", "3.1"),
         "default": yaml.load("no need test"),
         "default.workflow": yaml.load("no need test"),
         "default.workflow.project": ("project-pydolphin", "project-pydolphinEdit"),

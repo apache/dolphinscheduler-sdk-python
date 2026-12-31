@@ -15,14 +15,16 @@
 # specific language governing permissions and limitations
 # under the License.
 
-"""Test DolphinClient HTTP transport, authentication, and Result unwrapping."""
+"""Test DolphinClient HTTP transport, authentication, dialect detection, and task type discovery."""
 
 import httpx
 import pytest
 import respx
 
 from pydolphinscheduler.client import (
-    V3_DIALECT,
+    DS_3_1,
+    DS_3_2,
+    DS_3_3,
     DolphinClient,
     get_default_client,
     reset_default_client,
@@ -115,19 +117,50 @@ def test_error_status_mapping():
 
 
 @respx.mock
-def test_auto_dialect_fallback_to_v3():
-    """Test auto dialect falls back from v4 to v3 when v4 endpoint returns 404."""
-    v4_route = respx.get(f"{BASE_URL}/projects/100/workflow-definition/query-by-name").mock(
-        return_value=httpx.Response(404, text="not found")
+def test_auto_detect_ds_3_3_via_product_info():
+    """Test auto dialect detects DS 3.3+ via /ui-plugins/query-product-info and caches it."""
+    info_route = respx.get(f"{BASE_URL}/ui-plugins/query-product-info").mock(
+        return_value=httpx.Response(200, json={"code": 0, "msg": "success", "data": {"version": "3.4.3"}})
     )
-    v3_route = respx.get(f"{BASE_URL}/projects/100/process-definition/query-by-name").mock(
+    wf_route = respx.get(f"{BASE_URL}/projects/100/workflow-definition/query-by-name").mock(
         return_value=httpx.Response(
             200,
-            json={
-                "code": 0,
-                "msg": "success",
-                "data": {"processDefinition": {"code": 9}},
-            },
+            json={"code": 0, "msg": "success", "data": {"workflowDefinition": {"code": 9}}},
+        )
+    )
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="auto") as client:
+        res1 = client.request_with_dialect(
+            "GET",
+            lambda d: f"/projects/100/{d.workflow_definition_path}/query-by-name",
+            params_fn=lambda _d: {"name": "wf"},
+        )
+        res2 = client.request_with_dialect(
+            "GET",
+            lambda d: f"/projects/100/{d.workflow_definition_path}/query-by-name",
+            params_fn=lambda _d: {"name": "wf"},
+        )
+        assert info_route.call_count == 1
+        assert wf_route.call_count == 2
+        assert client.dialect == DS_3_3
+        assert client.server_version == "3.4.3"
+        assert res1["workflowDefinition"]["code"] == 9
+        assert res2["workflowDefinition"]["code"] == 9
+
+
+@respx.mock
+def test_auto_detect_ds_3_2_via_resources_400():
+    """Test auto dialect detects DS 3.2.x when query-product-info is 404 and resources/list returns 400."""
+    respx.get(f"{BASE_URL}/ui-plugins/query-product-info").mock(
+        return_value=httpx.Response(404, text="not found")
+    )
+    respx.get(f"{BASE_URL}/resources/list").mock(
+        return_value=httpx.Response(400, json={"code": 10000, "msg": "Required parameter 'fullName'"})
+    )
+    proc_route = respx.get(f"{BASE_URL}/projects/100/process-definition/query-by-name").mock(
+        return_value=httpx.Response(
+            200,
+            json={"code": 0, "msg": "success", "data": {"processDefinition": {"code": 8}}},
         )
     )
 
@@ -137,10 +170,102 @@ def test_auto_dialect_fallback_to_v3():
             lambda d: f"/projects/100/{d.workflow_definition_path}/query-by-name",
             params_fn=lambda _d: {"name": "wf"},
         )
-        assert v4_route.called
-        assert v3_route.called
-        assert client.dialect == V3_DIALECT
-        assert res["processDefinition"]["code"] == 9
+        assert client.dialect == DS_3_2
+        assert client.server_version is None
+        assert proc_route.called
+        assert res["processDefinition"]["code"] == 8
+
+
+@respx.mock
+def test_auto_detect_ds_3_1_via_resources_200():
+    """Test auto dialect detects DS <= 3.1 when query-product-info is 404 and resources/list returns 200."""
+    respx.get(f"{BASE_URL}/ui-plugins/query-product-info").mock(
+        return_value=httpx.Response(404, text="not found")
+    )
+    respx.get(f"{BASE_URL}/resources/list").mock(
+        return_value=httpx.Response(200, json={"code": 0, "msg": "success", "data": []})
+    )
+    proc_route = respx.get(f"{BASE_URL}/projects/100/process-definition/query-by-name").mock(
+        return_value=httpx.Response(
+            200,
+            json={"code": 0, "msg": "success", "data": {"processDefinition": {"code": 7}}},
+        )
+    )
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="auto") as client:
+        res = client.request_with_dialect(
+            "GET",
+            lambda d: f"/projects/100/{d.workflow_definition_path}/query-by-name",
+            params_fn=lambda _d: {"name": "wf"},
+        )
+        assert client.dialect == DS_3_1
+        assert proc_route.called
+        assert res["processDefinition"]["code"] == 7
+
+
+@respx.mock
+def test_auto_detect_falls_back_when_product_info_returns_api_error():
+    """Test auto dialect falls back when /ui-plugins/query-product-info hits /{id} and returns 200 error."""
+    respx.get(f"{BASE_URL}/ui-plugins/query-product-info").mock(
+        return_value=httpx.Response(200, json={"code": 10000, "msg": "query plugins error"})
+    )
+    respx.get(f"{BASE_URL}/resources/list").mock(
+        return_value=httpx.Response(400, json={"code": 10000, "msg": "Required parameter 'fullName'"})
+    )
+    with DolphinClient(url=BASE_URL, token="tok", dialect="auto") as client:
+        assert client.ensure_dialect() == DS_3_2
+
+
+@respx.mock
+def test_explicit_dialect_skips_probe():
+    """Test explicit DS version skips /ui-plugins/query-product-info probing."""
+    info_route = respx.get(f"{BASE_URL}/ui-plugins/query-product-info").mock(
+        return_value=httpx.Response(200, json={"code": 0, "data": {"version": "3.4.3"}})
+    )
+    proc_route = respx.get(f"{BASE_URL}/projects/100/process-definition/query-by-name").mock(
+        return_value=httpx.Response(200, json={"code": 0, "data": {"processDefinition": {"code": 5}}})
+    )
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.1.9") as client:
+        client.request_with_dialect(
+            "GET",
+            lambda d: f"/projects/100/{d.workflow_definition_path}/query-by-name",
+            params_fn=lambda _d: {"name": "wf"},
+        )
+        assert not info_route.called
+        assert proc_route.called
+        assert client.dialect == DS_3_1
+
+
+@respx.mock
+def test_get_supported_task_types_and_caching():
+    """Test /favourite/taskTypes parsing for both taskType (3.4+) and taskName (3.1.x)."""
+    fav_route = respx.get(f"{BASE_URL}/favourite/taskTypes").mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json={
+                    "code": 0,
+                    "data": [
+                        {"taskType": "SHELL"},
+                        {"taskName": "python", "taskType": "UNIVERSAL"},
+                    ],
+                },
+            ),
+            httpx.Response(404, text="not found"),
+        ]
+    )
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="3.3") as client:
+        types1 = client.get_supported_task_types()
+        types2 = client.get_supported_task_types()
+        assert types1 == {"SHELL", "PYTHON"}
+        assert types2 == {"SHELL", "PYTHON"}
+        assert fav_route.call_count == 1
+
+    with DolphinClient(url=BASE_URL, token="tok", dialect="2.0.9") as client:
+        assert client.get_supported_task_types() is None
+        assert client.get_supported_task_types() is None
 
 
 def test_default_client_singleton_and_reset():

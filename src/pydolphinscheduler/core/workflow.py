@@ -416,6 +416,7 @@ class Workflow(Base):
         This method should be called before workflow submission to the REST API.
         For now, we have below checker:
         * `self.param` or at least one local param of task should be set if task `switch` in this workflow.
+        * All task types in the workflow must be supported by the target DolphinScheduler server (3.1.0+).
         """
         if (
             any([task.task_type == TaskType.SWITCH for task in self.tasks.values()])
@@ -427,10 +428,27 @@ class Workflow(Base):
                 "be provider if task Switch in workflow."
             )
 
+        supported_types = self.client.get_supported_task_types()
+        if supported_types is not None:
+            unsupported = [
+                f"{task.name} ({task.task_type})"
+                for task in self.tasks.values()
+                if task.task_type.upper() not in supported_types
+            ]
+            if unsupported:
+                version_info = self.client.server_version or f"dialect {self.client.dialect.name}"
+                raise PyDSParamException(
+                    "Task(s) %s are not supported by DolphinScheduler server (%s). Supported task types: %s.",
+                    ", ".join(unsupported),
+                    version_info,
+                    ", ".join(sorted(supported_types)),
+                )
+
     def submit(self) -> int:
         """Submit Workflow definition to DolphinScheduler REST API."""
-        self._ensure_side_model_exists()
+        self.client.ensure_dialect()
         self._pre_submit_check()
+        self._ensure_side_model_exists()
 
         # resource should be created before workflow
         if len(self.resource_list) > 0:

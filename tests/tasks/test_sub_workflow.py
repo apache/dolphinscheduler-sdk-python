@@ -135,3 +135,26 @@ def test_deprecated_sub_workflow_get_define(mock_workflow_definition):
             with Workflow(TEST_WORKFLOW_NAME):
                 sub_workflow = SubProcess(name, TEST_SUB_WORKFLOW_NAME)
                 assert sub_workflow.task_params == expect_task_params
+
+
+@pytest.mark.parametrize("dialect_ver", ["3.1", "3.2"])
+@patch(
+    "pydolphinscheduler.tasks.sub_workflow.SubWorkflow.get_workflow_info",
+    return_value=({"id": 1, "name": TEST_SUB_WORKFLOW_NAME, "code": TEST_SUB_WORKFLOW_CODE}),
+)
+def test_sub_workflow_legacy_dialect(mock_workflow_definition, dialect_ver):
+    """Test SubWorkflow emits SUB_PROCESS and processDefinitionCode on DS <= 3.2 dialects."""
+    from pydolphinscheduler.client import DolphinClient
+
+    with patch(
+        "pydolphinscheduler.core.task.Task.gen_code_and_version",
+        return_value=(123, 1),
+    ):
+        client = DolphinClient(
+            url="http://127.0.0.1:12345/dolphinscheduler", token="tok", dialect=dialect_ver
+        )
+        with Workflow(TEST_WORKFLOW_NAME, client=client):
+            sub_workflow = SubWorkflow("sub_legacy", TEST_SUB_WORKFLOW_NAME)
+            assert sub_workflow.task_type == "SUB_PROCESS"
+            assert sub_workflow.task_params["processDefinitionCode"] == TEST_SUB_WORKFLOW_CODE
+            assert "workflowDefinitionCode" not in sub_workflow.task_params

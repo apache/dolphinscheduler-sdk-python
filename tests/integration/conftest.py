@@ -19,6 +19,7 @@
 
 import logging
 import os
+import sys
 
 import pytest
 
@@ -42,13 +43,19 @@ def docker_setup_teardown():
         yield True
     else:
         image = os.environ.get("DS_DOCKER_IMAGE", "apache/dolphinscheduler-standalone-server:dev")
+        ds_version = os.environ.get("DS_VERSION", "")
+        env = {
+            "MASTER_SERVER_LOAD_PROTECTION_ENABLED": "false",
+            "WORKER_SERVER_LOAD_PROTECTION_ENABLED": "false",
+        }
+        # DS <= 3.1 defaults resource.storage.type to NONE; enable local FS so resource tests run.
+        if ds_version.startswith(("3.0", "3.1")) or image.endswith((":3.0.6", ":3.1.9")):
+            env["RESOURCE_STORAGE_TYPE"] = "HDFS"
+            env["FS_DEFAULT_FS"] = "file:///"
         docker_wrapper = DockerWrapper(
             image=image,
             container_name="ci-dolphinscheduler-standalone-server",
-            environment={
-                "MASTER_SERVER_LOAD_PROTECTION_ENABLED": "false",
-                "WORKER_SERVER_LOAD_PROTECTION_ENABLED": "false",
-            },
+            environment=env,
         )
         if not docker_wrapper.images_exists:
             docker_wrapper._client.images.pull(image)
@@ -56,9 +63,28 @@ def docker_setup_teardown():
         container = docker_wrapper.run_until_log(log="Started ServerConnector", tty=True, ports=ports)
         assert container is not None
         yield
-        container_logs = container.logs()
+        exec_res = container.exec_run(
+            'sh -c \'grep -h -A 8 -E "ERROR|Exception" $(find /opt/dolphinscheduler -name "*.log" 2>/dev/null) 2>/dev/null | tail -n 100\''
+        )
+        api_err = (
+            exec_res.output.decode("utf-8", errors="replace").strip() if exec_res and exec_res.output else ""
+        )
+        if api_err:
+            sys.__stderr__.write("\n=== Container log ERRORs ===\n")
+            sys.__stderr__.write(api_err + "\n")
+            sys.__stderr__.flush()
+        container_logs = container.logs().decode("utf-8", errors="replace")
+        stdout_err = "\n".join(
+            line
+            for line in container_logs.splitlines()
+            if any(k in line for k in ("ERROR", "Exception", "Caused by", "at org.apache.dolphinscheduler"))
+        )
+        if not api_err and stdout_err:
+            sys.__stderr__.write("\n=== Container stdout ERRORs (last 80 lines) ===\n")
+            sys.__stderr__.write("\n".join(stdout_err.splitlines()[-80:]) + "\n")
+            sys.__stderr__.flush()
         logger.info(
             "Finished integration tests run, Container logs: %s",
-            container_logs.decode("utf-8"),
+            container_logs,
         )
         docker_wrapper.remove_container()
