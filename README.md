@@ -17,6 +17,14 @@ specific language governing permissions and limitations
 under the License.
 -->
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/source/_static/logo_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./docs/source/_static/logo_light.svg">
+    <img alt="PyDolphinScheduler" src="./docs/source/_static/logo_light.svg" width="260">
+  </picture>
+</p>
+
 # PyDolphinScheduler
 
 [![PyPi Version](https://img.shields.io/pypi/v/apache-dolphinscheduler.svg?style=flat-square&logo=PyPi)](https://pypi.org/project/apache-dolphinscheduler/)
