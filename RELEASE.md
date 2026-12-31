@@ -45,13 +45,14 @@ We use [uv](https://docs.astral.sh/uv/) to bump the version and build distributi
 VERSION=<VERSION>  # The version to release, e.g. 5.0.0
 REMOTE=<REMOTE>    # The git remote name, e.g. upstream or origin
 
-# Bump version and commit
+# Bump version and commit on a release branch (open a PR to merge into main)
 uv version "${VERSION}"
 git commit -am "Release v${VERSION}"
 
-# Tag and push
+# Tag and push only the release tag
 git tag -a "${VERSION}" -m "Release v${VERSION}"
-git push "${REMOTE}" main --tags
+git push "${REMOTE}" "refs/tags/${VERSION}"
+git push origin HEAD:release/"${VERSION}"  # then open a PR to main
 
 # Clean and build sdist + wheel
 rm -rf dist && uv build
@@ -89,7 +90,9 @@ Go to the [GitHub releases page](https://github.com/apache/dolphinscheduler-sdk-
 Bump `pyproject.toml` to the next development version on `main`:
 
 ```shell
-uv version <NEXT_DEV_VERSION>  # e.g. 5.1.0.dev0
-git commit -am "Bump version to <NEXT_DEV_VERSION>"
-git push "${REMOTE}" main
+NEXT_DEV_VERSION=<NEXT_DEV_VERSION>  # e.g. 5.1.0.dev0
+git checkout -b "chore/bump-${NEXT_DEV_VERSION}"
+uv version "${NEXT_DEV_VERSION}"
+git commit -am "Bump version to ${NEXT_DEV_VERSION}"
+git push origin "chore/bump-${NEXT_DEV_VERSION}"  # then open a PR to main
 ```
