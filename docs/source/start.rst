@@ -125,21 +125,30 @@ PyDolphinScheduler communicates with DolphinScheduler's REST API on port ``12345
 Running Your First Workflow
 ---------------------------
 
-Download the tutorial workflow example and run it:
+All built-in workflow examples are bundled directly in the ``apache-dolphinscheduler`` package.
+Run the ``tutorial`` example directly with the CLI:
 
 .. code-block:: bash
 
-   curl -O https://raw.githubusercontent.com/apache/dolphinscheduler-sdk-python/main/src/pydolphinscheduler/examples/tutorial.py
-   python tutorial.py
+   pydolphinscheduler example run tutorial
+
+You can also list all built-in examples, inspect an example's source code, or copy one locally
+to customize it:
+
+.. code-block:: bash
+
+   pydolphinscheduler example list
+   pydolphinscheduler example show tutorial
+   pydolphinscheduler example copy tutorial
 
 If your DolphinScheduler API server runs on a remote host, set ``PYDS_API_URL`` and ``PYDS_API_TOKEN``
-before running the script:
+before running the example:
 
 .. code-block:: bash
 
    export PYDS_API_URL="http://<YOUR-API-SERVER-HOST>:12345/dolphinscheduler"
    export PYDS_API_TOKEN="<YOUR-ACCESS-TOKEN>"
-   python tutorial.py
+   pydolphinscheduler example run tutorial
 
 After the script finishes, open the DolphinScheduler Web UI and navigate to
 **Project -> Workflow -> Workflow Definition** (inside the default project ``project-pydolphin``).

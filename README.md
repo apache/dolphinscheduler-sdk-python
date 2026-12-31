@@ -99,11 +99,18 @@ Once started, open the DolphinScheduler Web UI at `http://localhost:12345/dolphi
 
 ### 3. Run an Example
 
-More runnable examples are available in [`src/pydolphinscheduler/examples`](src/pydolphinscheduler/examples).
+Built-in runnable examples are bundled in the package ([`src/pydolphinscheduler/examples`](src/pydolphinscheduler/examples)). Run the `tutorial` example directly with the CLI:
 
 ```shell
-curl -O https://raw.githubusercontent.com/apache/dolphinscheduler-sdk-python/main/src/pydolphinscheduler/examples/tutorial.py
-python tutorial.py
+pydolphinscheduler example run tutorial
+```
+
+You can also list all built-in examples, inspect an example's source code, or copy one locally to customize it:
+
+```shell
+pydolphinscheduler example list
+pydolphinscheduler example show tutorial
+pydolphinscheduler example copy tutorial
 ```
 
 For production or remote servers, generate an Access Token in the DolphinScheduler Web UI (**Security -> Token manage**) and configure `PYDS_API_URL` and `PYDS_API_TOKEN`:
@@ -111,10 +118,10 @@ For production or remote servers, generate an Access Token in the DolphinSchedul
 ```shell
 export PYDS_API_URL="http://<YOUR-API-SERVER-HOST>:12345/dolphinscheduler"
 export PYDS_API_TOKEN="<YOUR-ACCESS-TOKEN>"
-python tutorial.py
+pydolphinscheduler example run tutorial
 ```
 
-After running the script, open **Project -> Workflow -> Workflow Definition** in the Web UI to inspect the generated DAG and its execution under **Workflow Instance**.
+After running the example, open **Project -> Workflow -> Workflow Definition** in the Web UI to inspect the generated DAG and its execution under **Workflow Instance**.
 
 ## Documentation
 
